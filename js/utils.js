@@ -2,104 +2,42 @@
   "use strict";
   var PRODUCT_NAME = global.NamaProdukAPI.PRODUCT_NAME;
 
-  var MITRA_VISUALS = {
-    "barbershop-rapi": {
+  var CATEGORY_IMAGES = {
+    barbershop: {
       mainImage: "assets/images/barbershop-main.jpg",
       detailImage: "assets/images/barbershop-detail.jpg",
       altImage: "assets/images/hero-studio.jpg",
-      rating: "4.9",
-      ratingLabel: "Luar Biasa",
-      reviews: 148,
-      badge: "Paling Populer",
-      badgeType: "gold",
-      shortDesc: "Grooming pria modern dengan barber berpengalaman, peralatan higienis, dan konsultasi gaya rambut personal.",
-      facilities: [
-        "Jadwal Real-time",
-        "Ruang Ber-AC Nyaman",
-        "Handuk Hangat Steril",
-        "Konfirmasi WhatsApp"
-      ],
-      openEarly: true
     },
-    "laundry-bersih": {
-      mainImage: "assets/images/laundry-main.jpg",
-      detailImage: "assets/images/laundry-detail.jpg",
-      altImage: "assets/images/hero-studio.jpg",
-      rating: "4.8",
-      ratingLabel: "Sangat Baik",
-      reviews: 215,
-      badge: "Harga Terbaik",
-      badgeType: "navy",
-      shortDesc: "Perawatan pakaian harian & express dengan deterjen ramah serat, setrika uap rapi, dan ketepatan waktu terjamin.",
-      facilities: [
-        "Layanan Express 2 Jam",
-        "Setrika Uap Premium",
-        "Mesin Terpisah per Pelanggan",
-        "Konfirmasi WhatsApp"
-      ],
-      openEarly: true
-    },
-    "salon-senja": {
+    salon: {
       mainImage: "assets/images/salon-main.jpg",
       detailImage: "assets/images/salon-detail.jpg",
       altImage: "assets/images/hero-studio.jpg",
-      rating: "4.9",
-      ratingLabel: "Luar Biasa",
-      reviews: 184,
-      badge: "Pilihan Editor",
-      badgeType: "gold",
-      shortDesc: "Studio perawatan rambut & relaksasi bernuansa hangat dengan produk botanikal pilihan dan stylist profesional.",
-      facilities: [
-        "Produk Hair Spa Premium",
-        "Stylist Tersertifikasi",
-        "Area Tenang & Privat",
-        "Konfirmasi WhatsApp"
-      ],
-      openEarly: false
-    }
+    },
+    laundry: {
+      mainImage: "assets/images/laundry-main.jpg",
+      detailImage: "assets/images/laundry-detail.jpg",
+      altImage: "assets/images/hero-studio.jpg",
+    },
   };
 
   function getMitraVisuals(slugOrCategory, basePath) {
     var prefix = typeof basePath === "string" && (basePath === "" || basePath.endsWith("/")) ? basePath : "";
     var key = String(slugOrCategory || "").toLowerCase();
-    var item = MITRA_VISUALS[key];
-    if (!item) {
-      if (key.indexOf("barber") !== -1) item = MITRA_VISUALS["barbershop-rapi"];
-      else if (key.indexOf("laundry") !== -1) item = MITRA_VISUALS["laundry-bersih"];
-      else if (key.indexOf("salon") !== -1) item = MITRA_VISUALS["salon-senja"];
-      else {
-        item = {
-          mainImage: "assets/images/hero-studio.jpg",
-          detailImage: "assets/images/salon-detail.jpg",
-          altImage: "assets/images/barbershop-detail.jpg",
-          rating: "4.8",
-          ratingLabel: "Sangat Baik",
-          reviews: 96,
-          badge: "Mitra Terverifikasi",
-          badgeType: "navy",
-          shortDesc: "Layanan usaha lokal terpercaya dengan penjadwalan slot waktu transparan dan konfirmasi instan.",
-          facilities: [
-            "Jadwal Real-time",
-            "Tanpa Biaya Admin",
-            "Pesan Tanpa Akun",
-            "Konfirmasi WhatsApp"
-          ],
-          openEarly: true
-        };
-      }
+    var item;
+    if (key.indexOf("barber") !== -1) item = CATEGORY_IMAGES.barbershop;
+    else if (key.indexOf("laundry") !== -1 || key.indexOf("cuci") !== -1) item = CATEGORY_IMAGES.laundry;
+    else if (key.indexOf("salon") !== -1 || key.indexOf("spa") !== -1 || key.indexOf("pijat") !== -1) item = CATEGORY_IMAGES.salon;
+    else {
+      item = {
+        mainImage: "assets/images/hero-studio.jpg",
+        detailImage: "assets/images/salon-detail.jpg",
+        altImage: "assets/images/barbershop-detail.jpg",
+      };
     }
     return {
       mainImage: prefix + item.mainImage,
       detailImage: prefix + item.detailImage,
       altImage: prefix + item.altImage,
-      rating: item.rating,
-      ratingLabel: item.ratingLabel,
-      reviews: item.reviews,
-      badge: item.badge,
-      badgeType: item.badgeType,
-      shortDesc: item.shortDesc,
-      facilities: item.facilities.slice(),
-      openEarly: item.openEarly
     };
   }
 
@@ -110,25 +48,75 @@
   }
 
   function formatRupiah(value) {
-    return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value) || 0);
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(Number(value) || 0);
+  }
+
+  function formatDuration(minutes) {
+    var total = Number(minutes) || 0;
+    if (total < 60) return total + " menit";
+    var hours = Math.floor(total / 60);
+    var mins = total % 60;
+    return mins ? hours + " jam " + mins + " menit" : hours + " jam";
   }
 
   function formatTanggal(value, options) {
-    var parts = value.split("-").map(Number);
-    return new Intl.DateTimeFormat("id-ID", options || { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(parts[0], parts[1] - 1, parts[2]));
+    if (!value) return "";
+    var parts = String(value).split("-").map(Number);
+    var date = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1, 12));
+    var opts = options
+      ? Object.assign({ timeZone: "UTC" }, options)
+      : { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
+    if (!opts.timeZone) opts.timeZone = "UTC";
+    return new Intl.DateTimeFormat("id-ID", opts).format(date);
+  }
+
+  function getJakartaDate() {
+    var parts = new Intl.DateTimeFormat("en", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+    }).formatToParts(new Date());
+    var year = Number(parts.find(function (p) { return p.type === "year"; }).value);
+    var month = Number(parts.find(function (p) { return p.type === "month"; }).value);
+    var day = Number(parts.find(function (p) { return p.type === "day"; }).value);
+    return {
+      year: year,
+      month: month,
+      day: day,
+      iso: year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"),
+      weekday: new Date(Date.UTC(year, month - 1, day, 12)).getUTCDay(),
+    };
+  }
+
+  function getJakartaMinutes() {
+    var formatted = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date());
+    var parts = formatted.split(":").map(Number);
+    return (parts[0] || 0) * 60 + (parts[1] || 0);
   }
 
   function phoneToWhatsApp(value) {
     var digits = String(value || "").replace(/\D/g, "");
     if (digits.indexOf("0") === 0) return "62" + digits.slice(1);
     if (digits.indexOf("62") === 0) return digits;
+    if (digits.indexOf("8") === 0) return "62" + digits;
     return digits;
   }
 
   function isValidIndonesianPhone(value) {
     var digits = String(value || "").replace(/\D/g, "");
     if (digits.indexOf("62") === 0) digits = "0" + digits.slice(2);
-    return /^08[1-9][0-9]{7,10}$/.test(digits);
+    else if (digits.indexOf("8") === 0) digits = "0" + digits;
+    return /^08[1-9][0-9]{7,11}$/.test(digits);
   }
 
   function applyProductName() {
@@ -144,23 +132,65 @@
   function setPageBrand(name, title, ariaLabel) {
     document.querySelectorAll("[data-page-brand]").forEach(function (element) {
       element.textContent = name;
-      element.setAttribute("aria-label", ariaLabel || name + ", beranda");
+      if (ariaLabel && element.tagName === "A") {
+        element.setAttribute("aria-label", ariaLabel);
+      }
     });
     document.querySelectorAll("[data-brand-mark]").forEach(function (element) {
+      if (element.querySelector("img")) return;
       element.textContent = String(name).trim().charAt(0).toUpperCase();
     });
     if (title) document.title = title;
+  }
+
+  function toast(message, type) {
+    var wrap = document.getElementById("toast-wrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "toast-wrap";
+      wrap.className = "toast-wrap";
+      wrap.setAttribute("aria-live", "polite");
+      document.body.appendChild(wrap);
+    }
+    var item = document.createElement("div");
+    item.className = "toast" + (type ? " is-" + type : "");
+    item.setAttribute("role", "status");
+    item.textContent = message;
+    wrap.appendChild(item);
+    window.setTimeout(function () {
+      if (item.parentNode) item.parentNode.removeChild(item);
+    }, 4200);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    var temp = document.createElement("textarea");
+    temp.value = text;
+    temp.style.position = "fixed";
+    temp.style.opacity = "0";
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    document.body.removeChild(temp);
   }
 
   global.NamaProdukUI = {
     PRODUCT_NAME: PRODUCT_NAME,
     escapeHtml: escapeHtml,
     formatRupiah: formatRupiah,
+    formatDuration: formatDuration,
     formatTanggal: formatTanggal,
+    getJakartaDate: getJakartaDate,
+    getJakartaMinutes: getJakartaMinutes,
     phoneToWhatsApp: phoneToWhatsApp,
     isValidIndonesianPhone: isValidIndonesianPhone,
     applyProductName: applyProductName,
     setPageBrand: setPageBrand,
-    getMitraVisuals: getMitraVisuals
+    getMitraVisuals: getMitraVisuals,
+    toast: toast,
+    copyText: copyText,
   };
 })(window);

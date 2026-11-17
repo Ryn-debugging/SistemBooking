@@ -1,62 +1,72 @@
-# BookingYukk! — prototipe booking usaha lokal
+# BookingYukk! — Sistem Booking Usaha Lokal
 
-Frontend HTML, CSS, dan JavaScript vanilla yang memakai Supabase untuk data mitra, layanan, booking, autentikasi, dan jadwal mingguan.
+Web booking statis berbasis HTML, CSS, dan JavaScript vanilla dengan backend **Supabase** (PostgreSQL, Auth, RLS, dan Realtime) serta siap dideploy langsung ke **Vercel** tanpa proses build.
 
-## Menjalankan
+Tampilan dirancang dengan tema **biru–hitam** berkontras tinggi, huruf besar (`18px`), tombol lebar (`≥ 52px`), dan bahasa Indonesia yang sederhana agar mudah dipahami oleh semua kalangan, termasuk pengguna lanjut usia.
 
-- Buka folder di VS Code dan jalankan `index.html` dengan Live Server.
-- Browser harus terhubung ke internet untuk memuat Supabase JS dari CDN dan mengakses proyek Supabase.
-- Hindari membuka melalui `file://`; origin Live Server lebih konsisten untuk Supabase Auth.
+---
 
-## Penyiapan database dan akun
+## Menjalankan Secara Lokal
 
-Urutan ini mengasumsikan tabel dasar sudah dibuat dari setup sebelumnya.
+1. Jalankan server statis dari folder proyek ini (misal **VS Code Live Server**, `npx serve .`, atau `python3 -m http.server 4173`).
+2. Buka `http://localhost:4173/index.html` di browser yang terhubung internet (dibutuhkan untuk memuat `@supabase/supabase-js` dari CDN dan tersambung ke Supabase).
+3. Hindari membuka file langsung via `file://` karena Supabase Auth memerlukan origin HTTP/HTTPS yang valid.
 
-- Jalankan `supabase/tenant-scheduling.sql` di SQL Editor untuk menambahkan admin platform, jadwal per hari, dan pemesanan rombongan.
-- Jalankan `supabase/platform-contact.sql` setelahnya. Masuk ke dashboard admin untuk mengisi nomor WhatsApp admin platform dan mengelola nomor WhatsApp tiap mitra. Nomor dukungan tidak disimpan di source code; hanya admin platform yang bisa mengubahnya.
-- Jalankan `supabase/dashboard-realtime.sql` setelah migrasi jadwal dan kontak. Migrasi ini menambahkan waktu permintaan booking dan mengaktifkan Supabase Realtime untuk booking, layanan, serta jadwal; dashboard mitra menampilkan status koneksi jika Realtime belum aktif.
-- Jalankan `supabase/security-hardening.sql` setelah migrasi akses, jadwal, dan kontak. Migrasi ini mencabut akses baca langsung publik ke nomor mitra; halaman booking mengambil nomor WhatsApp usaha aktif melalui RPC khusus. Jalankan lagi migrasi ini jika kemudian menjalankan ulang `booking-access.sql` atau `tenant-scheduling.sql`.
-- Untuk mitra lama, migrasi mengisi jadwal awal dari jam operasional sebelumnya ke setiap hari. Periksa dan sesuaikan jadwal mingguan di dashboard sebelum membagikan link.
-- Buat user Supabase Auth khusus admin platform di **Authentication → Users**.
-- Ganti `ADMIN_EMAIL_HERE` pada `supabase/register-platform-admin.sql` dengan email admin, kemudian jalankan SQL itu di SQL Editor.
-- Untuk mulai tanpa usaha contoh, tinjau `supabase/clear-demo-data.sql` dan jalankan jika memang ingin menghapus tiga mitra contoh beserta data terkait. Akun Auth demo yang tersisa tidak otomatis terhapus.
-- Setiap pemilik baru perlu akun lebih dulu di **Authentication → Users**. Setelah itu admin dapat membuat data usaha di `admin/index.html` dan menghubungkan akun melalui email.
-- Atur Project URL dan Publishable key di `js/supabase-client.js`. Publishable key boleh digunakan di frontend; jangan pernah menaruh Secret/service_role key atau password database di kode.
+---
 
-## Peran dan alur mitra
+## Persiapan Deploy ke Supabase
 
-- `/admin/index.html` — pengelola platform masuk dengan akun admin terpisah dan mendaftarkan usaha, layanan, jadwal mingguan, serta email pemilik yang sudah ada di Supabase Auth.
-- Nomor WhatsApp usaha di formulir admin dipakai pelanggan untuk menghubungi mitra setelah booking. Nomor mitra yang sudah terdaftar juga dapat diperbarui dari daftar usaha.
-- Nomor WhatsApp usaha adalah kontak publik yang memang ditujukan untuk pelanggan. Akses langsung ke kolom tabel ditutup untuk pengguna anonim, tetapi nomor yang dibutuhkan pada halaman booking tidak dapat dianggap rahasia dari pengunjung halaman.
-- `/booking.html?mitra=slug` — link yang dibagikan langsung membuka satu usaha, bukan direktori usaha lain.
-- Pelanggan dapat memilih hari ini atau 13 hari berikutnya; slot hari ini yang waktu mulainya sudah lewat tidak dapat dipesan.
-- Halaman booking menampilkan jam mingguan dalam kartu, form pelanggan, serta struk estimasi yang diperbarui saat pilihan berubah. Pada layar kecil, tombol bawah mengarahkan ke struk.
-- `/mitra/login.html` — pemilik masuk dengan akun Supabase Auth yang terhubung ke mitranya.
-- Dashboard mitra memiliki tab Dashboard, Manajemen Booking, Jadwal Harian, Pelanggan, dan Layanan & harga. Ringkasan, tren/status booking, daftar pelanggan, jadwal, dan layanan diperbarui melalui Supabase Realtime.
-- Estimasi pendapatan hari ini hanya menghitung booking berstatus diterima, berdasarkan harga layanan saat ini dikalikan jumlah orang. Nilainya adalah perkiraan, bukan laporan pembayaran; perubahan harga layanan dapat memengaruhi estimasi.
-- Dashboard mitra mengatur status booking, filter/cari booking, pengecualian jadwal per tanggal, layanan, jam buka per hari, dan istirahat.
-- Dashboard mitra memiliki tombol WhatsApp untuk menghubungi pengelola platform; nomor bantuan hanya tersedia untuk pengguna admin dan pemilik mitra yang sudah login.
-- Booking rombongan memakai satu layanan yang sama dan dikerjakan berurutan oleh satu barber/kursi. Maksimal 12 orang dalam satu pemesanan.
-- Booking yang dibatalkan tidak lagi memblokir slot; slot kembali tersedia kecuali waktunya sudah lewat atau ditutup.
+Jalankan file SQL di folder `supabase/` melalui **Supabase → SQL Editor** sesuai urutan berikut (pastikan tabel dasar `mitra`, `layanan`, `booking`, `penutupan_jadwal` sudah ada):
 
-## Struktur file
+1. `supabase/booking-access.sql` — RLS dasar, pengecekan slot, dan pembuatan booking terproteksi.
+2. `supabase/tenant-scheduling.sql` — admin platform, jadwal buka/istirahat mingguan per hari, dan pemesanan rombongan (1–12 orang).
+3. `supabase/platform-contact.sql` — nomor WhatsApp bantuan admin platform dan pengelolaan nomor WhatsApp mitra.
+4. `supabase/dashboard-realtime.sql` — kolom `dibuat_pada` dan publikasi `supabase_realtime`.
+5. `supabase/security-hardening.sql` — membatasi akses baca langsung kolom `mitra.telepon` dan menyalurkannya lewat RPC `get_mitra_public_contact()`.
+6. **`supabase/deploy-fixes.sql`** — perbaikan kesiapan produksi (wajib dijalankan sebelum deploy):
+   - Index unik dan awalan kode pesanan `BY-` yang aman dari bentrok.
+   - Sinkronisasi otomatis `mitra.jam_mulai`/`jam_selesai` setiap kali `save_jadwal_mingguan()` dijalankan.
+   - Fleksibilitas `tutup_jam()` untuk slot terakhir di jam tutup non-kelipatan 30 menit.
+   - Akses baca terproteksi bagi pengguna terautentikasi untuk katalog publik (`layanan`, `jadwal_mingguan`, dan `list_mitra_publik()`) tanpa membuka isolasi antar-mitra pada tabel `mitra`.
+7. Buat akun admin di **Supabase → Authentication → Users**, sesuaikan email pada `supabase/register-platform-admin.sql`, lalu jalankan di SQL Editor.
+8. Setelah deploy ke Vercel, tambahkan domain produksi Vercel (misal `https://nama-proyek.vercel.app`) ke **Supabase → Authentication → URL Configuration** (`Site URL` dan `Redirect URLs`).
 
-- `index.html` — beranda pelanggan dengan panduan booking, pencarian/filter mitra, contoh testimoni berlabel ilustrasi, dan footer.
-- `booking.html` — pemilihan layanan, tanggal, slot, dan pemesanan.
-- `mitra/login.html` — login menggunakan Supabase Auth.
-- `mitra/dashboard.html` — booking, jadwal, serta pengelolaan layanan.
-- `admin/index.html` — pengelola platform untuk pendaftaran mitra.
-- `css/` — gaya umum, booking, dan dashboard.
-- `js/supabase-client.js` — inisialisasi Supabase client dengan URL dan Publishable key.
-- `js/api.js` — lapisan akses data tunggal untuk seluruh halaman.
-- `js/utils.js` — format tampilan dan utilitas UI.
-- `js/booking.js`, `js/login.js`, `js/dashboard.js`, `js/landing.js` — interaksi tiap halaman.
-- `css/landing.css` — tata letak, navigasi, direktori mitra, dan bagian khusus beranda.
-- `js/admin.js` — pendaftaran mitra platform.
-- `supabase/booking-access.sql`, `supabase/tenant-scheduling.sql`, `supabase/platform-contact.sql`, `supabase/dashboard-realtime.sql`, `supabase/security-hardening.sql` — kebijakan akses, fungsi database, pengaturan kontak WhatsApp, Realtime dashboard, dan pembatasan data kontak mitra.
-- `supabase/register-platform-admin.sql` — memberi peran admin kepada akun Auth platform.
-- `supabase/clear-demo-data.sql` — penghapusan opsional data mitra contoh.
+> **Catatan Keamanan:** File `js/supabase-client.js` hanya boleh berisi Project URL dan **Publishable key**. Jangan pernah menaruh `service_role` key atau password database di kode frontend.
 
-## Batas prototipe
+---
 
-Pembuatan akun pemilik sengaja dilakukan manual dari Supabase Auth; browser tidak mendapat akses admin/secret key. RPC `create_booking` mengunci baris mitra saat memeriksa ketersediaan dan menyimpan booking. Sebelum dipakai untuk pelanggan sungguhan, tambahkan proteksi spam/rate limit, verifikasi kontak bila diperlukan, serta pengujian RLS dan backup database.
+## Persiapan Deploy ke Vercel
+
+Proyek ini sudah dilengkapi `vercel.json` dan `.gitignore`:
+
+- Hubungkan repository GitHub ke Vercel (**Add New Project → Import Git Repository**).
+- Pengaturan build otomatis terbaca dari `vercel.json` (`framework: null`, `buildCommand: ""`, `outputDirectory: "."`).
+- Rute singkat seperti `/admin`, `/mitra`, `/login`, `/dashboard`, dan `/booking` otomatis diarahkan ke file `.html` yang tepat, dan halaman `/mitra/*` serta `/admin/*` dilindungi header `X-Robots-Tag: noindex, nofollow`.
+
+---
+
+## Alur Halaman Utama
+
+- **`index.html`** — Beranda direktori usaha aktif langsung dari Supabase (`Sedang buka sekarang` dihitung real-time berdasarkan zona waktu `Asia/Jakarta` dan `jadwal_mingguan`), pencarian layanan/alamat, filter kategori & harga & jam buka, panduan 3 langkah, contoh ulasan ilustrasi, Tanya Jawab, serta tautan langsung ke tiap usaha.
+- **`booking.html?mitra=<slug>`** — Halaman pemesanan 3 langkah tanpa login:
+  1. Pilih layanan (menampilkan durasi dan harga).
+  2. Pilih jumlah orang (tombol `−`/`+`, 1–12 orang dilayani berurutan), tanggal (14 hari ke depan dengan penanda hari tutup), dan jam kosong.
+  3. Isi nama & nomor WhatsApp aktif, tinjau ringkasan biaya, lalu kirim pesanan. Mendapat kode pesanan (`BY-...`) beserta tombol salin kode dan tombol konfirmasi ke WhatsApp tempat.
+- **`mitra/login.html` & `mitra/dashboard.html`** — Login pemilik usaha menggunakan Supabase Auth. Dashboard menampilkan 4 kartu **Informasi Hari Ini**, pembaruan otomatis via Supabase Realtime, 5 tab (**Ringkasan**, **Daftar Pesanan**, **Jadwal & Jam Buka**, **Pelanggan**, **Layanan & Harga**), serta tombol bantuan WhatsApp admin platform.
+- **`admin/index.html`** — Portal pengelola platform untuk mengatur nomor WhatsApp bantuan admin, mendaftarkan usaha baru yang terhubung ke akun Supabase Auth pemilik, menyalin link booking usaha, dan memperbarui nomor WhatsApp mitra.
+
+---
+
+## Struktur File
+
+- `index.html`, `booking.html`, `404.html` — halaman publik dan halaman kesalahan.
+- `mitra/login.html`, `mitra/dashboard.html` — portal autentikasi dan pengelolaan usaha mitra.
+- `admin/index.html` — portal pengelola platform.
+- `admin.html`, `login.html`, `dashboard.html`, `mitra.html`, `mitra/index.html` — pengalih URL kompatibilitas.
+- `css/app.css` — seluruh sistem desain tema biru–hitam.
+- `js/supabase-client.js` — inisialisasi klien Supabase (termasuk klien anonim terisolasi untuk katalog publik).
+- `js/api.js` — lapisan akses Supabase (RPC, query, auth, realtime, terjemahan pesan galat).
+- `js/utils.js` — format Rupiah/durasi/tanggal `Asia/Jakarta`, validasi nomor WhatsApp, toast, dan salin teks.
+- `js/home.js`, `js/booking.js`, `js/login.js`, `js/dashboard.js`, `js/admin.js` — logika interaksi tiap halaman.
+- `supabase/*.sql` — seluruh skrip migrasi database dan RLS Supabase.
+- `vercel.json`, `.gitignore` — konfigurasi deploy statis Vercel dan pengabaian folder lokal.

@@ -3,434 +3,297 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pesan layanan usaha lokal terpilih dengan jadwal real-time, harga transparan, dan konfirmasi instan melalui BookingYukk!.">
-  <title>BookingYukk! — Platform Booking Layanan Lokal Modern</title>
-  <link rel="icon" type="image/png" href="assets/images/logo-icon.png">
+  <meta name="description" content="Pesan jadwal layanan lokal dengan mudah tanpa bikin akun. Pilih tempat, pilih jam kosong, dan konfirmasi langsung lewat WhatsApp.">
+  <title>BookingYukk! — Pesan Jadwal Layanan Tanpa Antre</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/theme-soft.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <header class="site-header site-header--navy" id="site-header">
+  <a class="skip-link" href="#isi-utama">Langsung ke isi halaman</a>
+
+  <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="BookingYukk!, beranda">
-        <span class="brand-mark"><img src="assets/images/logo-icon.png" alt="Logo BookingYukk!"></span>
+      <a class="brand" href="#beranda" aria-label="BookingYukk!, kembali ke atas">
+        <span class="brand-mark"><img src="assets/images/logo-icon.png" alt=""></span>
         <span data-product-name>BookingYukk!</span>
       </a>
 
-      <nav class="site-nav" aria-label="Navigasi utama">
-        <a href="#beranda" class="is-active">Beranda</a>
-        <a href="#populer">Layanan Populer</a>
-        <a href="#mitra">Cari &amp; Listing</a>
-        <a href="#keunggulan">Keunggulan</a>
-        <a href="#testimoni">Testimoni</a>
+      <nav class="nav" aria-label="Menu utama">
+        <a href="#cara-pesan">Cara Pesan</a>
+        <a href="#mitra">Cari Tempat</a>
+        <a href="#testimoni">Ulasan</a>
+        <a href="#tanya-jawab">Tanya Jawab</a>
       </nav>
 
-      <div class="header-actions header-actions--desktop">
-        <a class="button button-ghost-light button-small" href="mitra/login.html" id="nav-mitra-login">Masuk Mitra</a>
-        <a class="button button-gold button-small" href="#mitra" id="nav-book-cta">Booking Sekarang</a>
+      <div class="header-actions desktop-only">
+        <a class="btn btn-secondary btn-sm" href="mitra/login.html">Masuk Mitra</a>
+        <a class="btn btn-primary btn-sm" href="#mitra">Pesan Sekarang</a>
       </div>
 
-      <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-nav">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
       </button>
     </div>
 
     <div class="mobile-nav" id="mobile-nav" hidden>
-      <div class="mobile-nav-links">
-        <a href="#beranda">Beranda</a>
-        <a href="#populer">Layanan Populer</a>
-        <a href="#mitra">Cari &amp; Listing Mitra</a>
-        <a href="#keunggulan">Mengapa Kami</a>
-        <a href="#testimoni">Ulasan Pelanggan</a>
-      </div>
-      <div class="mobile-nav-actions">
-        <a class="button button-ghost-light button-small" href="mitra/login.html">Masuk Mitra</a>
-        <a class="button button-gold button-small" href="#mitra">Booking Sekarang</a>
-      </div>
+      <a href="#cara-pesan">Cara Pesan</a>
+      <a href="#mitra">Cari Tempat</a>
+      <a href="#testimoni">Ulasan</a>
+      <a href="#tanya-jawab">Tanya Jawab</a>
+      <a class="btn btn-secondary" href="mitra/login.html">Masuk Mitra (Pemilik Usaha)</a>
+      <a class="btn btn-primary" href="#mitra">Cari Tempat &amp; Pesan</a>
     </div>
   </header>
 
-  <main id="beranda">
-    <!-- Hero Section -->
-    <section class="hero-banner">
+  <main id="isi-utama">
+    <section class="hero" id="beranda">
       <div class="container hero-grid">
-        <div class="hero-content">
-          <p class="hero-kicker">Reservasi Layanan Terkurasi</p>
-          <h1>Jadwalkan layanan lokal favoritmu tanpa antre dan tanpa ribet.</h1>
-          <p class="hero-copy">
-            Bandingkan layanan terbaik di kotamu, pantau ketersediaan jam secara real-time, dan amankan jadwal dalam hitungan detik, langsung tanpa perlu membuat akun.
+        <div class="reveal">
+          <p class="eyebrow">Pesan Jadwal Layanan Lokal</p>
+          <h1>Pesan layanan tanpa antre, cukup dari HP.</h1>
+          <p class="hero-lead">
+            Pilih tempatnya, pilih jam yang masih kosong, lalu isi nama dan nomor WhatsApp Anda. Tidak perlu daftar akun atau pasang aplikasi apa pun.
           </p>
-          <div class="hero-cta-row">
-            <a class="button button-gold" href="#mitra" id="hero-primary-cta">
-              Jelajahi Mitra Pilihan
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <a class="button button-ghost-light" href="#populer" id="hero-secondary-cta">Lihat Layanan Populer</a>
-          </div>
-          <div class="hero-metrics" aria-label="Statistik layanan">
-            <div class="hero-metric">
-              <strong>4.9 / 5</strong>
-              <span>Rata-rata kepuasan pelanggan</span>
+
+          <form class="hero-search" id="hero-search-form" role="search">
+            <label class="visually-hidden" for="hero-search-input">Cari tempat atau layanan</label>
+            <div class="search-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input id="hero-search-input" type="search" placeholder="Cari barbershop, salon, pijat…">
             </div>
-            <div class="hero-metric">
-              <strong>Real-Time</strong>
-              <span>Ketersediaan slot terverifikasi</span>
-            </div>
-            <div class="hero-metric">
-              <strong>Rp 0</strong>
-              <span>Bebas biaya layanan tambahan</span>
-            </div>
-          </div>
+            <button class="btn btn-primary" type="submit">Cari Tempat</button>
+          </form>
+
+          <ul class="trust-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Tidak perlu buat akun
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Bayar langsung di tempat
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Jam kosong selalu terbaru
+            </li>
+          </ul>
         </div>
 
-        <div class="hero-visual">
-          <div class="hero-logo-orb">
-            <img src="assets/images/logo-hero.png" alt="Ikon BookingYukk!, kalender dengan centang" fetchpriority="high">
-          </div>
-          <div class="hero-floating-card">
-            <div>
-              <strong>Konfirmasi Instan &amp; Kode Booking Resmi</strong>
-              <span>Terhubung langsung ke WhatsApp mitra pilihanmu</span>
+        <aside class="reveal" aria-label="Contoh bukti pesanan">
+          <div class="ticket">
+            <div class="ticket-top">
+              <div>
+                <span class="ticket-label">Contoh Bukti Pesanan</span>
+                <h3>Barbershop Rapi</h3>
+              </div>
+              <img src="assets/images/logo-hero.png" alt="Ilustrasi kalender BookingYukk!">
             </div>
-            <span class="hero-floating-badge">Tanpa Akun</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Prominent Search Booking Dock (Inspired by Reference Image 1) -->
-    <section class="container search-dock-wrap" aria-label="Pencarian cepat jadwal layanan">
-      <div class="search-dock">
-        <div class="search-category-tabs" role="tablist" aria-label="Kategori layanan">
-          <div class="category-tab-group">
-            <button type="button" class="category-pill-tab is-active" role="tab" aria-selected="true" data-hero-cat="">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-              Semua Layanan
-            </button>
-            <button type="button" class="category-pill-tab" role="tab" aria-selected="false" data-hero-cat="Barbershop">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>
-              Barbershop
-            </button>
-            <button type="button" class="category-pill-tab" role="tab" aria-selected="false" data-hero-cat="Salon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
-              Salon &amp; Hair Spa
-            </button>
-            <button type="button" class="category-pill-tab" role="tab" aria-selected="false" data-hero-cat="Laundry">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M11 6h.01"/></svg>
-              Laundry &amp; Garment
-            </button>
-          </div>
-          <span class="search-dock-meta">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Mitra lokal Bandung terverifikasi
-          </span>
-        </div>
-
-        <form class="search-dock-form" id="hero-search-form">
-          <div class="search-box-field">
-            <label class="search-box-label" for="hero-search-query">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-              Layanan atau Lokasi
-            </label>
-            <input id="hero-search-query" type="search" placeholder="Cukur, Creambath, Laundry…">
-          </div>
-
-          <div class="search-box-field">
-            <label class="search-box-label" for="hero-search-category">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
-              Kategori Usaha
-            </label>
-            <select id="hero-search-category">
-              <option value="">Semua Kategori</option>
-              <option value="Barbershop">Barbershop</option>
-              <option value="Salon">Salon</option>
-              <option value="Laundry">Laundry</option>
-            </select>
-          </div>
-
-          <div class="search-box-field">
-            <label class="search-box-label" for="hero-search-date">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-              Tanggal Rencana
-            </label>
-            <input id="hero-search-date" type="date">
-          </div>
-
-          <div class="search-box-field">
-            <label class="search-box-label" for="hero-search-budget">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-              Estimasi Budget
-            </label>
-            <select id="hero-search-budget">
-              <option value="100000">Semua Harga</option>
-              <option value="25000">Mulai ≤ Rp 25.000</option>
-              <option value="40000">Mulai ≤ Rp 40.000</option>
-              <option value="60000">Mulai ≤ Rp 60.000</option>
-            </select>
-          </div>
-
-          <button class="button button-primary search-submit-btn" type="submit" id="hero-search-submit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-            Cari Jadwal
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- Featured Section -->
-    <section class="container page-section" id="populer" aria-labelledby="featured-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Rekomendasi Pilihan</p>
-          <h2 id="featured-heading">Tempat &amp; Layanan Terpopuler Minggu Ini</h2>
-        </div>
-        <p>Dipilih berdasarkan ulasan pelanggan tertinggi, konsistensi pelayanan, dan kemudahan konfirmasi jadwal.</p>
-      </div>
-      <div class="featured-grid" id="featured-list" aria-live="polite">
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-      </div>
-    </section>
-
-    <!-- Search & Listing Explorer Section (Inspired by Reference Image 1) -->
-    <section class="container page-section" id="mitra" aria-labelledby="explorer-heading">
-      <div id="cari-mitra"></div>
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Direktori &amp; Pencarian Mitra</p>
-          <h2 id="explorer-heading">Temukan &amp; Bandingkan Layanan Terbaik</h2>
-        </div>
-        <p>Gunakan filter kategori, anggaran harga, dan pengurutan untuk menemukan mitra yang paling sesuai kebutuhanmu.</p>
-      </div>
-
-      <div class="explorer-layout">
-        <!-- Sidebar Filters -->
-        <aside class="filter-sidebar" aria-label="Filter pencarian mitra">
-          <div class="filter-sidebar-header">
-            <h3>Filter Hasil</h3>
-            <button type="button" class="reset-filter-btn" id="reset-filters">Reset Filter</button>
-          </div>
-
-          <div class="filter-card">
-            <div class="filter-card-title">
-              <span>Anggaran Layanan</span>
+            <div class="ticket-rows">
+              <div class="ticket-row"><span>Layanan</span><strong>Potong rambut (30 menit)</strong></div>
+              <div class="ticket-row"><span>Jadwal</span><strong>Besok, pukul 10:00 WIB</strong></div>
+              <div class="ticket-row"><span>Perkiraan bayar</span><strong>Rp 50.000 di tempat</strong></div>
             </div>
-            <div class="budget-display">
-              <span>Rentang harga mulai</span>
-              <strong id="budget-range-value">Semua Harga (Hingga Rp 100.000+)</strong>
-            </div>
-            <label class="visually-hidden" for="filter-price-range">Batas harga mulai layanan</label>
-            <input type="range" class="budget-slider" id="filter-price-range" min="5000" max="100000" step="5000" value="100000">
-          </div>
-
-          <div class="filter-card">
-            <div class="filter-card-title">
-              <span>Kategori Usaha</span>
-            </div>
-            <div class="filter-check-list" id="category-filter-list"></div>
-          </div>
-
-          <div class="filter-card">
-            <div class="filter-card-title">
-              <span>Filter Populer</span>
-            </div>
-            <div class="filter-check-list">
-              <label class="filter-check-item">
-                <span class="filter-check-left">
-                  <input type="checkbox" id="filter-open-early">
-                  <span>Buka Pagi (≤ 09:00)</span>
-                </span>
-                <span class="filter-count" id="count-open-early">0</span>
-              </label>
-              <label class="filter-check-item">
-                <span class="filter-check-left">
-                  <input type="checkbox" id="filter-fast-service">
-                  <span>Durasi Cepat (30 mnt)</span>
-                </span>
-                <span class="filter-count" id="count-fast-service">0</span>
-              </label>
-              <label class="filter-check-item">
-                <span class="filter-check-left">
-                  <input type="checkbox" id="filter-budget-friendly">
-                  <span>Ekonomis (≤ Rp 30rb)</span>
-                </span>
-                <span class="filter-count" id="count-budget-friendly">0</span>
-              </label>
+            <div class="ticket-code">
+              <span>Kode pesanan Anda</span>
+              <strong>BY-4821</strong>
             </div>
           </div>
+          <p class="ticket-caption">Contoh kode pesanan yang Anda dapatkan setelah memesan.</p>
         </aside>
+      </div>
+    </section>
 
-        <!-- Listing Results -->
-        <div class="listing-results-col">
-          <div class="listing-toolbar">
-            <div class="listing-result-info">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-              <span id="listing-result-count">Memuat daftar mitra…</span>
+    <section class="section" id="cara-pesan" aria-labelledby="cara-pesan-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Mudah Diikuti</p>
+          <h2 id="cara-pesan-heading">Cara pesan cuma 3 langkah</h2>
+          <p>Tidak perlu khawatir salah tekan. Ikuti tiga langkah singkat di bawah ini.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="card step-card">
+            <div class="step-num" aria-hidden="true">1</div>
+            <h3>Pilih tempat &amp; layanan</h3>
+            <p>Lihat daftar usaha di bawah, lalu tekan tombol biru <strong>Pesan di Sini</strong> pada tempat yang Anda inginkan.</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-num" aria-hidden="true">2</div>
+            <h3>Pilih tanggal &amp; jam kosong</h3>
+            <p>Pilih hari kedatangan dan jam yang masih tersedia. Bisa juga memesan sekaligus untuk rombongan (1–12 orang).</p>
+          </article>
+          <article class="card step-card">
+            <div class="step-num" aria-hidden="true">3</div>
+            <h3>Isi nama &amp; nomor WhatsApp</h3>
+            <p>Tulis nama Anda dan nomor WhatsApp aktif. Setelah dikirim, Anda langsung dapat kode pesanan untuk ditunjukkan saat datang.</p>
+          </article>
+        </div>
+
+        <div class="card steps-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+          </svg>
+          <p><strong>Masih ragu atau ingin bertanya dulu?</strong> Di setiap halaman tempat tersedia tombol WhatsApp untuk langsung menghubungi pemilik usaha.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mitra" aria-labelledby="mitra-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Daftar Usaha Mitra</p>
+          <h2 id="mitra-heading">Cari tempat yang ingin Anda kunjungi</h2>
+          <p>Pilih kategori, batas harga, atau jam buka agar pencarian lebih cepat.</p>
+        </div>
+
+        <div class="card filter-panel">
+          <form class="filter-grid" id="filter-form" onsubmit="return false;">
+            <div class="field">
+              <label for="filter-query">Cari nama tempat atau layanan</label>
+              <input id="filter-query" type="search" placeholder="Ketik nama atau layanan…">
             </div>
 
-            <div class="listing-sort-wrap">
-              <label class="visually-hidden" for="listing-search-input">Cari cepat nama mitra</label>
-              <input id="listing-search-input" type="search" placeholder="Filter kata kunci…" style="min-height: 40px; max-width: 190px; padding: 7px 12px; font-size: 0.86rem;">
-              <label for="listing-sort">Urutkan:</label>
-              <select id="listing-sort">
-                <option value="recommended">Rekomendasi Populer</option>
-                <option value="price-asc">Harga Terendah</option>
-                <option value="price-desc">Harga Tertinggi</option>
-                <option value="rating-desc">Rating Tertinggi</option>
-                <option value="name-asc">Nama (A–Z)</option>
+            <div class="field">
+              <label for="filter-price">Batas harga layanan</label>
+              <select id="filter-price">
+                <option value="all">Semua harga</option>
+                <option value="under-35">Sampai Rp 35.000</option>
+                <option value="under-60">Sampai Rp 60.000</option>
+                <option value="under-150">Sampai Rp 150.000</option>
+                <option value="over-100">Rp 100.000 ke atas</option>
               </select>
             </div>
-          </div>
 
-          <div class="partner-grid" id="partner-list" aria-live="polite">
-            <div class="skeleton-card"></div>
-            <div class="skeleton-card"></div>
+            <div class="field">
+              <label for="filter-hours">Jam buka</label>
+              <select id="filter-hours">
+                <option value="all">Semua jam</option>
+                <option value="open-now">Sedang buka sekarang</option>
+                <option value="early">Buka pagi (≤ 09:00)</option>
+                <option value="late">Buka sampai malam (≥ 18:00)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filter-sort">Urutkan</label>
+              <select id="filter-sort">
+                <option value="name">Nama (A–Z)</option>
+                <option value="price-asc">Harga termurah</option>
+                <option value="price-desc">Harga tertinggi</option>
+              </select>
+            </div>
+          </form>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:16px;">
+            <div class="chip-row" id="category-chips" style="margin-top:0;" role="group" aria-label="Pilih kategori usaha"></div>
+            <button class="btn btn-secondary btn-sm" type="button" id="filter-reset">Tampilkan Semua</button>
           </div>
+        </div>
+
+        <p class="result-info" id="partner-result-count" aria-live="polite">Memuat daftar tempat…</p>
+
+        <div class="mitra-grid" id="partner-list" aria-live="polite">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
         </div>
       </div>
     </section>
 
-    <!-- Why Choose Us -->
-    <section class="container page-section" id="keunggulan" aria-labelledby="why-heading">
-      <div id="cara-pesan"></div>
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Mengapa Memilih Kami</p>
-          <h2 id="why-heading">Standar Baru Reservasi Usaha Lokal</h2>
+    <section class="section" id="testimoni" aria-labelledby="testimoni-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Pengalaman Pengguna</p>
+          <h2 id="testimoni-heading">Lebih tenang karena jam sudah pasti</h2>
+          <p>Datang sesuai jadwal yang dipesan tanpa perlu menunggu lama di tempat.</p>
         </div>
-        <p>Dirancang agar pelanggan mendapatkan kepastian jadwal dan mitra dapat melayani lebih optimal.</p>
-      </div>
 
-      <div class="benefits">
-        <article class="benefit-card">
-          <div class="benefit-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
-          </div>
-          <h3>Jadwal Akurat &amp; Real-Time</h3>
-          <p>Setiap slot waktu dihitung otomatis sesuai durasi layanan dan jam operasional mitra sehingga bebas bentrok.</p>
-        </article>
+        <div class="testi-grid">
+          <article class="card testi-card">
+            <div class="stars" aria-label="5 bintang">★★★★★</div>
+            <blockquote>“Biasanya akhir pekan harus antre hampir satu jam. Sekarang tinggal pilih jam kosong dari rumah, datang tepat waktu, langsung dilayani.”</blockquote>
+            <div class="testi-author">
+              <div class="avatar" aria-hidden="true">AP</div>
+              <div>
+                <strong>Andi Pratama</strong>
+                <span>Pelanggan Barbershop</span>
+              </div>
+            </div>
+          </article>
 
-        <article class="benefit-card">
-          <div class="benefit-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-          </div>
-          <h3>Transparan &amp; Aman</h3>
-          <p>Harga setiap layanan ditampilkan secara jelas di awal tanpa biaya tambahan tersembunyi saat konfirmasi.</p>
-        </article>
+          <article class="card testi-card">
+            <div class="stars" aria-label="5 bintang">★★★★★</div>
+            <blockquote>“Tulisannya besar dan jelas. Saya tidak perlu bikin password atau akun baru, cukup masukkan nama dan nomor WhatsApp saja.”</blockquote>
+            <div class="testi-author">
+              <div class="avatar" aria-hidden="true">SH</div>
+              <div>
+                <strong>Ibu Sri Hartati</strong>
+                <span>Pelanggan Layanan Pijat</span>
+              </div>
+            </div>
+          </article>
 
-        <article class="benefit-card">
-          <div class="benefit-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          </div>
-          <h3>Booking Cepat Tanpa Akun</h3>
-          <p>Tidak perlu registrasi panjang atau mengingat kata sandi, cukup isi nama lengkap dan nomor WhatsApp aktif.</p>
-        </article>
-
-        <article class="benefit-card">
-          <div class="benefit-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-          </div>
-          <h3>Dukungan &amp; Konfirmasi Mudah</h3>
-          <p>Dapatkan kode booking unik serta tombol pesan WhatsApp otomatis untuk terhubung langsung dengan mitra.</p>
-        </article>
+          <article class="card testi-card">
+            <div class="stars" aria-label="5 bintang">★★★★★</div>
+            <blockquote>“Harganya tertulis rapi sejak awal dan langsung dapat kode pesanan untuk dikirim ke WhatsApp tempatnya. Sangat praktis.”</blockquote>
+            <div class="testi-author">
+              <div class="avatar" aria-hidden="true">RP</div>
+              <div>
+                <strong>Rina Putri</strong>
+                <span>Pelanggan Salon</span>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="testi-disclaimer">Catatan: Ulasan di atas adalah contoh ilustrasi pengalaman penggunaan layanan.</p>
       </div>
     </section>
 
-    <!-- Testimonials -->
-    <section class="container page-section" id="testimoni" aria-labelledby="testimonial-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Cerita Pelanggan</p>
-          <h2 id="testimonial-heading">Dipercaya Pelanggan Setiap Hari</h2>
+    <section class="section" id="tanya-jawab" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">Tanya Jawab</p>
+          <h2 id="faq-heading">Pertanyaan yang sering ditanyakan</h2>
+          <p>Tekan salah satu pertanyaan di bawah ini untuk melihat jawabannya.</p>
         </div>
-        <p>Pengalaman nyata pelanggan yang memesan jadwal layanan tanpa harus menunggu antrean panjang.</p>
-      </div>
 
-      <div class="testimonials-grid">
-        <article class="testimonial-card">
-          <div>
-            <div class="testimonial-stars" aria-label="Rating 5 dari 5 bintang">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            </div>
-            <p class="testimonial-quote">
-              “Biasanya akhir pekan harus antre hampir satu jam untuk potong rambut. Sekarang tinggal pilih jam kosong dari rumah, datang tepat waktu, dan langsung dilayani.”
-            </p>
-          </div>
-          <div class="testimonial-author">
-            <div class="author-avatar" aria-hidden="true">AP</div>
-            <div class="author-meta">
-              <strong>Andi Pratama</strong>
-              <span>Pelanggan Barbershop Rapi · Bandung</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="testimonial-card">
-          <div>
-            <div class="testimonial-stars" aria-label="Rating 5 dari 5 bintang">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            </div>
-            <p class="testimonial-quote">
-              “Tampilan jadwalnya rapi dan harganya jelas sejak awal. Saya suka fitur ringkasan kode booking yang langsung terhubung ke WhatsApp Salon Senja.”
-            </p>
-          </div>
-          <div class="testimonial-author">
-            <div class="author-avatar" aria-hidden="true">MS</div>
-            <div class="author-meta">
-              <strong>Maya Sari</strong>
-              <span>Pelanggan Salon Senja · Bandung</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="testimonial-card">
-          <div>
-            <div class="testimonial-stars" aria-label="Rating 5 dari 5 bintang">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            </div>
-            <p class="testimonial-quote">
-              “Sangat praktis untuk pesan slot cuci express sebelum berangkat kerja. Tidak perlu download aplikasi atau bikin akun baru, 30 detik beres.”
-            </p>
-          </div>
-          <div class="testimonial-author">
-            <div class="author-avatar" aria-hidden="true">RP</div>
-            <div class="author-meta">
-              <strong>Rina Putri</strong>
-              <span>Pelanggan Laundry Bersih · Bandung</span>
-            </div>
-          </div>
-        </article>
+        <div class="faq">
+          <details>
+            <summary>Apakah saya harus daftar akun atau membuat kata sandi dulu?</summary>
+            <p>Tidak perlu. Anda cukup mengisi nama lengkap dan nomor WhatsApp yang aktif saat memesan jadwal.</p>
+          </details>
+          <details>
+            <summary>Apakah bayarnya dilakukan lewat website ini?</summary>
+            <p>Tidak. Website ini hanya untuk memilih jadwal kedatangan agar tidak antre. Pembayaran tetap dilakukan langsung di tempat setelah layanan selesai.</p>
+          </details>
+          <details>
+            <summary>Bagaimana jika saya ingin mengubah jam atau membatalkan pesanan?</summary>
+            <p>Setelah memesan, tekan tombol hijau <strong>Kirim ke WhatsApp Tempat</strong> atau hubungi nomor WhatsApp usaha tersebut sambil menyebutkan kode pesanan Anda.</p>
+          </details>
+          <details>
+            <summary>Saya pemilik usaha, bagaimana cara masuk atau mendaftarkan usaha?</summary>
+            <p>Pemilik usaha yang sudah terdaftar bisa langsung menekan tombol <strong>Masuk Mitra</strong> di bagian atas halaman. Untuk pendaftaran usaha baru, hubungi pengelola platform melalui halaman Admin.</p>
+          </details>
+        </div>
       </div>
     </section>
 
-    <!-- Partner Callout -->
-    <section class="container" aria-label="Portal mitra usaha">
-      <div class="mitra-cta-banner">
-        <div>
-          <p class="hero-kicker" style="margin-bottom: 8px;">Portal Mitra Usaha</p>
-          <h2>Kelola jadwal, layanan, dan pelanggan dari satu dashboard modern.</h2>
-          <p>Pantau booking harian, atur buka-tutup slot operasional, dan kelola katalog layanan secara mandiri menggunakan akun demo mitra yang tersedia.</p>
-        </div>
-        <div class="mitra-cta-actions">
-          <a class="button button-gold" href="mitra/login.html">Masuk Dashboard Mitra</a>
+    <section class="section-tight" aria-label="Portal pemilik usaha">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <p class="eyebrow">Untuk Pemilik Usaha</p>
+            <h2>Kelola pesanan pelanggan dari satu halaman</h2>
+            <p>Terima pesanan masuk, atur jam buka harian, dan hubungi pelanggan langsung lewat WhatsApp secara mudah.</p>
+          </div>
+          <a class="btn btn-primary btn-lg" href="mitra/login.html">Masuk sebagai Mitra</a>
         </div>
       </div>
     </section>
@@ -439,63 +302,38 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div class="footer-col">
-          <a class="brand" href="index.html" style="color: #FFFFFF;">
-            <span class="brand-mark"><img src="assets/images/logo-icon.png" alt="Logo BookingYukk!"></span>
+        <div>
+          <a class="brand" href="#beranda">
+            <span class="brand-mark"><img src="assets/images/logo-icon.png" alt=""></span>
             <span data-product-name>BookingYukk!</span>
           </a>
-          <p class="footer-brand-desc">
-            Platform reservasi layanan usaha lokal modern yang menghubungkan pelanggan dengan jadwal layanan terpercaya secara cepat, rapi, dan transparan.
+          <p style="margin-top: 14px; max-width: 38ch;">
+            Cara mudah memesan jadwal layanan usaha lokal tanpa antre dan tanpa harus membuat akun.
           </p>
-          <div class="footer-socials" aria-label="Media sosial">
-            <a href="#beranda" aria-label="Instagram">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
-            </a>
-            <a href="#beranda" aria-label="WhatsApp">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-            </a>
-            <a href="#beranda" aria-label="LinkedIn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-            </a>
-          </div>
         </div>
 
-        <div class="footer-col">
-          <h4>Navigasi Cepat</h4>
-          <ul class="footer-links">
-            <li><a href="#beranda">Beranda</a></li>
-            <li><a href="#populer">Layanan Populer</a></li>
-            <li><a href="#mitra">Eksplorasi Mitra</a></li>
-            <li><a href="#keunggulan">Keunggulan Platform</a></li>
-            <li><a href="#testimoni">Testimoni Pelanggan</a></li>
+        <div>
+          <h4>Menu</h4>
+          <ul>
+            <li><a href="#cara-pesan">Cara Pesan</a></li>
+            <li><a href="#mitra">Cari Tempat</a></li>
+            <li><a href="#testimoni">Ulasan Pelanggan</a></li>
+            <li><a href="#tanya-jawab">Tanya Jawab</a></li>
           </ul>
         </div>
 
-        <div class="footer-col">
-          <h4>Mitra &amp; Platform</h4>
-          <ul class="footer-links">
-            <li><a href="booking.html?mitra=barbershop-rapi">Barbershop Rapi</a></li>
-            <li><a href="booking.html?mitra=salon-senja">Salon Senja</a></li>
-            <li><a href="booking.html?mitra=laundry-bersih">Laundry Bersih</a></li>
-            <li><a href="mitra/login.html">Portal Login Mitra</a></li>
-            <li><a href="admin/index.html">Kelola Platform (Admin)</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Kontak &amp; Informasi</h4>
-          <ul class="footer-links">
-            <li>Jl. Asia Afrika No. 88, Bandung</li>
-            <li>halo@bookingyukk.id</li>
-            <li>+62 857-9383-0821</li>
-            <li>Senin – Minggu · 08:00 – 21:00 WIB</li>
+        <div>
+          <h4>Tempat &amp; Pengelola</h4>
+          <ul id="footer-partners">
+            <li><a href="mitra/login.html">Masuk Mitra (Pemilik Usaha)</a></li>
+            <li><a href="admin/index.html">Halaman Admin Platform</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© <span id="current-year"></span> <span data-product-name>BookingYukk!</span> · Seluruh hak cipta dilindungi.</span>
-        <span>Data demo tersimpan secara lokal di browser Anda.</span>
+        <span>© <span id="current-year"></span> <span data-product-name>BookingYukk!</span></span>
+        <span>Terhubung langsung dengan jadwal mitra aktif.</span>
       </div>
     </div>
   </footer>

@@ -1,16 +1,47 @@
 (function () {
   "use strict";
+
   var api = window.NamaProdukAPI;
   var ui = window.NamaProdukUI;
-  var dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  var DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  var slugEditedManually = false;
+  var lastCreatedLink = "";
 
   document.addEventListener("DOMContentLoaded", initialize);
 
   async function initialize() {
     ui.applyProductName();
-    ui.setPageBrand("Admin", "Admin | " + ui.PRODUCT_NAME);
+    ui.setPageBrand("Admin Platform", "Admin Platform — " + ui.PRODUCT_NAME);
     renderScheduleInputs();
     addServiceRow();
+
+    var togglePw = document.getElementById("toggle-admin-pw");
+    var pwInput = document.getElementById("admin-login-password");
+    if (togglePw && pwInput) {
+      togglePw.addEventListener("click", function () {
+        var show = pwInput.type === "password";
+        pwInput.type = show ? "text" : "password";
+        togglePw.textContent = show ? "Sembunyikan" : "Lihat";
+        togglePw.setAttribute("aria-pressed", String(show));
+      });
+    }
+
+    var nameInput = document.getElementById("merchant-name");
+    var slugInput = document.getElementById("merchant-slug");
+    if (nameInput && slugInput) {
+      slugInput.addEventListener("input", function () {
+        slugEditedManually = slugInput.value.trim().length > 0;
+      });
+      nameInput.addEventListener("input", function () {
+        if (slugEditedManually) return;
+        slugInput.value = nameInput.value
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 60);
+      });
+    }
+
     document.getElementById("admin-login-form").addEventListener("submit", login);
     document.getElementById("admin-logout").addEventListener("click", logout);
     document.getElementById("merchant-schedule").addEventListener("change", toggleDay);
@@ -19,6 +50,15 @@
     document.getElementById("merchant-form").addEventListener("submit", createMerchant);
     document.getElementById("admin-contact-form").addEventListener("submit", saveAdminContact);
     document.getElementById("merchant-list").addEventListener("submit", saveMerchantPhone);
+    document.getElementById("merchant-list").addEventListener("click", handleMerchantCopy);
+    document.getElementById("copy-created-link").addEventListener("click", async function () {
+      if (!lastCreatedLink) return;
+      try {
+        await ui.copyText(lastCreatedLink);
+        ui.toast("Link booking berhasil disalin.", "success");
+      } catch (e) {}
+    });
+
     try {
       var admin = await api.getSesiAdmin();
       if (admin) await showWorkspace(admin.email);
@@ -30,6 +70,9 @@
   async function login(event) {
     event.preventDefault();
     showLoginError("");
+    var submitBtn = document.getElementById("admin-login-submit");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sedang masuk…";
     try {
       await api.loginAdmin(
         document.getElementById("admin-login-email").value,
@@ -37,12 +80,15 @@
       );
       var admin = await api.getSesiAdmin();
       if (!admin) {
-        await api.logoutMitra();
+        await api.logoutAdmin();
         throw new Error("Akun ini belum terdaftar sebagai pengelola platform.");
       }
       await showWorkspace(admin.email);
     } catch (error) {
       showLoginError(error.message || "Tidak dapat masuk.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Masuk sebagai Admin";
     }
   }
 
@@ -56,7 +102,7 @@
 
   async function logout() {
     try {
-      await api.logoutMitra();
+      await api.logoutAdmin();
       window.location.reload();
     } catch (error) {
       showPageError(error.message);
@@ -78,10 +124,10 @@
   async function loadAdminContact() {
     var error = document.getElementById("admin-contact-error");
     try {
-      document.getElementById("admin-contact-phone").value = await api.getKontakWhatsAppAdmin();
+      document.getElementById("admin-contact-phone").value = (await api.getKontakWhatsAppAdmin()) || "";
       error.hidden = true;
     } catch (loadError) {
-      error.textContent = loadError.message || "Kontak WhatsApp admin tidak dapat dimuat.";
+      error.textContent = loadError.message || "Nomor WhatsApp admin belum dapat dimuat.";
       error.hidden = false;
     }
   }
@@ -95,18 +141,20 @@
     var button = form.querySelector('button[type="submit"]');
     error.hidden = true;
     success.hidden = true;
+
     try {
       var phone = ui.phoneToWhatsApp(input.value);
       if (!/^[0-9]{10,15}$/.test(phone)) {
-        throw new Error("Masukkan nomor WhatsApp yang valid, termasuk kode negara. Contoh: 6281234567890.");
+        throw new Error("Masukkan nomor WhatsApp yang benar (10–15 digit), contoh: 6281234567890.");
       }
       button.disabled = true;
       await api.simpanKontakWhatsAppAdmin(phone);
       input.value = phone;
-      success.textContent = "Kontak admin berhasil disimpan dan tersedia untuk pemilik mitra yang masuk.";
+      success.textContent = "Nomor WhatsApp admin berhasil disimpan.";
       success.hidden = false;
+      ui.toast("Nomor WhatsApp admin disimpan.", "success");
     } catch (saveError) {
-      error.textContent = saveError.message || "Kontak WhatsApp admin tidak dapat disimpan.";
+      error.textContent = saveError.message || "Nomor WhatsApp admin tidak dapat disimpan.";
       error.hidden = false;
     } finally {
       button.disabled = false;
@@ -121,18 +169,19 @@
     var error = form.querySelector("[data-merchant-phone-error]");
     var button = form.querySelector('button[type="submit"]');
     error.hidden = true;
-    document.getElementById("merchant-list-status").hidden = true;
+
     try {
       var phone = ui.phoneToWhatsApp(input.value);
       if (!/^[0-9]{10,15}$/.test(phone)) {
-        throw new Error("Masukkan nomor WhatsApp valid, contoh: 6281234567890.");
+        throw new Error("Nomor WhatsApp harus 10–15 digit, contoh: 6281234567890.");
       }
       button.disabled = true;
       await api.simpanNomorWhatsAppMitra(form.dataset.mitraId, phone);
       input.value = phone;
       var status = document.getElementById("merchant-list-status");
-      status.textContent = "Nomor WhatsApp usaha berhasil diperbarui. Pelanggan akan menghubungi nomor ini.";
+      status.textContent = "Nomor WhatsApp usaha berhasil diperbarui.";
       status.hidden = false;
+      ui.toast("Nomor WhatsApp usaha diperbarui.", "success");
     } catch (saveError) {
       error.textContent = saveError.message || "Nomor WhatsApp usaha belum dapat diperbarui.";
       error.hidden = false;
@@ -141,12 +190,38 @@
     }
   }
 
+  async function handleMerchantCopy(event) {
+    var btn = event.target.closest("[data-copy-link]");
+    if (!btn) return;
+    try {
+      await ui.copyText(btn.getAttribute("data-copy-link"));
+      ui.toast("Link booking disalin.", "success");
+    } catch (e) {}
+  }
+
   function renderScheduleInputs() {
     var container = document.getElementById("merchant-schedule");
-    container.innerHTML = dayNames.map(function (name, index) {
-      var openByDefault = index >= 1 && index <= 5;
+    container.innerHTML = DAY_NAMES.map(function (name, index) {
+      var openByDefault = index >= 1 && index <= 6;
       var disabled = openByDefault ? "" : " disabled";
-      return '<fieldset class="admin-day"><legend class="visually-hidden">' + name + '</legend><div class="admin-day-heading"><input type="checkbox" data-open-day="' + index + '" id="new-open-' + index + '" ' + (openByDefault ? "checked" : "") + '><label for="new-open-' + index + '">' + name + '</label></div><div class="admin-time-pair"><label for="new-start-' + index + '">Buka<input id="new-start-' + index + '" type="time" value="09:00"' + disabled + ' required></label><label for="new-end-' + index + '">Tutup<input id="new-end-' + index + '" type="time" value="17:00"' + disabled + ' required></label></div><div class="admin-time-pair"><label for="new-break-start-' + index + '">Istirahat<input id="new-break-start-' + index + '" type="time" value="13:00"' + disabled + '></label><label for="new-break-end-' + index + '">Sampai<input id="new-break-end-' + index + '" type="time" value="14:00"' + disabled + '></label></div></fieldset>';
+      return (
+        '<div class="weekly-row' + (openByDefault ? "" : " is-off") + '" id="new-row-' + index + '" role="group" aria-label="Jadwal hari ' + name + '">' +
+          '<label class="day-toggle" for="new-open-' + index + '">' +
+            '<input type="checkbox" data-open-day="' + index + '" id="new-open-' + index + '" ' + (openByDefault ? "checked" : "") + '>' +
+            '<span>' + name + '</span>' +
+          '</label>' +
+          '<div class="weekly-times">' +
+            '<div class="time-pair">' +
+              '<label for="new-start-' + index + '">Jam Buka<input id="new-start-' + index + '" type="time" value="09:00"' + disabled + ' required></label>' +
+              '<label for="new-end-' + index + '">Jam Tutup<input id="new-end-' + index + '" type="time" value="17:00"' + disabled + ' required></label>' +
+            '</div>' +
+            '<div class="time-pair">' +
+              '<label for="new-break-start-' + index + '">Istirahat Mulai<input id="new-break-start-' + index + '" type="time" value=""' + disabled + '></label>' +
+              '<label for="new-break-end-' + index + '">Istirahat Selesai<input id="new-break-end-' + index + '" type="time" value=""' + disabled + '></label>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
     }).join("");
   }
 
@@ -154,6 +229,8 @@
     var checkbox = event.target.closest("[data-open-day]");
     if (!checkbox) return;
     var day = checkbox.dataset.openDay;
+    var row = document.getElementById("new-row-" + day);
+    if (row) row.classList.toggle("is-off", !checkbox.checked);
     ["start", "end", "break-start", "break-end"].forEach(function (part) {
       var input = document.getElementById("new-" + part + "-" + day);
       input.disabled = !checkbox.checked;
@@ -164,20 +241,32 @@
   function addServiceRow() {
     var container = document.getElementById("initial-services");
     var row = document.createElement("div");
-    row.className = "initial-service-row";
-    row.innerHTML = '<label>Nama layanan<input data-service-name maxlength="80" required></label><label>Durasi (menit)<input data-service-duration type="number" min="30" max="480" step="30" value="30" required></label><label>Harga (Rp)<input data-service-price type="number" min="0" step="1000" value="0" required></label><button class="button button-secondary remove-service" type="button" aria-label="Hapus layanan ini">Hapus</button>';
+    row.className = "service-input-row";
+    row.innerHTML =
+      '<label>Nama layanan<input data-service-name maxlength="80" placeholder="Misal: Potong rambut" required></label>' +
+      '<label>Lama pengerjaan<select data-service-duration>' +
+        '<option value="30">30 menit</option>' +
+        '<option value="60">1 jam (60 mnt)</option>' +
+        '<option value="90">1 jam 30 mnt</option>' +
+        '<option value="120">2 jam (120 mnt)</option>' +
+        '<option value="150">2 jam 30 mnt</option>' +
+        '<option value="180">3 jam (180 mnt)</option>' +
+        '<option value="240">4 jam (240 mnt)</option>' +
+      '</select></label>' +
+      '<label>Harga (Rp)<input data-service-price type="number" min="0" step="1000" value="35000" required></label>' +
+      '<button class="btn btn-danger btn-sm remove-service" type="button">Hapus</button>';
     container.appendChild(row);
   }
 
   function removeService(event) {
     var button = event.target.closest(".remove-service");
     if (!button) return;
-    var rows = document.querySelectorAll(".initial-service-row");
+    var rows = document.querySelectorAll(".service-input-row");
     if (rows.length === 1) {
       rows[0].querySelector("[data-service-name]").value = "";
       return;
     }
-    button.closest(".initial-service-row").remove();
+    button.closest(".service-input-row").remove();
   }
 
   function collectSchedule() {
@@ -189,10 +278,10 @@
       var istirahatMulai = document.getElementById("new-break-start-" + day).value;
       var istirahatSelesai = document.getElementById("new-break-end-" + day).value;
       if (buka && (!mulai || !selesai || mulai >= selesai)) {
-        throw new Error("Jam buka dan tutup untuk " + dayNames[day] + " belum valid.");
+        throw new Error("Jam buka dan tutup untuk " + DAY_NAMES[day] + " belum benar.");
       }
       if (buka && ((istirahatMulai && !istirahatSelesai) || (!istirahatMulai && istirahatSelesai) || (istirahatMulai && (istirahatMulai < mulai || istirahatMulai >= istirahatSelesai || istirahatSelesai > selesai)))) {
-        throw new Error("Rentang istirahat " + dayNames[day] + " harus berada di antara jam buka dan tutup.");
+        throw new Error("Jam istirahat " + DAY_NAMES[day] + " harus berada di antara jam buka dan tutup.");
       }
       schedule.push({
         hari: day,
@@ -209,10 +298,15 @@
   async function createMerchant(event) {
     event.preventDefault();
     var error = document.getElementById("merchant-form-error");
+    var submitBtn = document.getElementById("merchant-submit-btn");
     error.hidden = true;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Mendaftarkan usaha…";
+
     try {
       var schedule = collectSchedule();
-      var serviceRows = Array.from(document.querySelectorAll(".initial-service-row"));
+      var serviceRows = Array.from(document.querySelectorAll(".service-input-row"));
       var services = serviceRows.map(function (row) {
         return {
           nama: row.querySelector("[data-service-name]").value.trim(),
@@ -223,12 +317,13 @@
       if (!services.length || services.some(function (item) {
         return item.nama.length < 2 || item.durasi < 30 || item.durasi > 480 || item.durasi % 30 !== 0 || item.harga < 0;
       })) {
-        throw new Error("Isi minimal satu layanan dengan durasi 30–480 menit dan harga yang valid.");
+        throw new Error("Isi minimal satu layanan dengan nama minimal 2 huruf dan harga valid.");
       }
       var merchantPhone = ui.phoneToWhatsApp(document.getElementById("merchant-phone").value);
       if (!/^[0-9]{10,15}$/.test(merchantPhone)) {
-        throw new Error("Masukkan nomor WhatsApp usaha yang valid, contoh: 6281234567890.");
+        throw new Error("Masukkan nomor WhatsApp usaha yang benar (10–15 digit), contoh: 081234567890.");
       }
+
       var result = await api.adminTambahMitra({
         slug: document.getElementById("merchant-slug").value.trim().toLowerCase(),
         nama: document.getElementById("merchant-name").value.trim(),
@@ -239,16 +334,27 @@
         jadwal: schedule,
         layanan: services,
       });
+
       event.target.reset();
+      slugEditedManually = false;
       renderScheduleInputs();
       document.getElementById("initial-services").innerHTML = "";
       addServiceRow();
       await renderMerchants();
       showPageError("");
-      window.alert("Usaha " + result.nama + " berhasil didaftarkan. Link booking: " + window.location.origin + window.location.pathname.replace(/admin\/index\.html$/, "") + "booking.html?mitra=" + result.slug);
+
+      lastCreatedLink = new URL("../booking.html?mitra=" + encodeURIComponent(result.slug), window.location.href).href;
+      document.getElementById("merchant-created-title").textContent = 'Usaha "' + result.nama + '" berhasil didaftarkan!';
+      document.getElementById("merchant-created-link-wrap").innerHTML =
+        'Link booking: <a href="' + ui.escapeHtml(lastCreatedLink) + '" target="_blank" rel="noopener noreferrer">' + ui.escapeHtml(lastCreatedLink) + '</a>';
+      document.getElementById("merchant-created-box").hidden = false;
+      document.getElementById("merchant-created-box").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (submitError) {
       error.textContent = submitError.message || "Usaha belum dapat didaftarkan.";
       error.hidden = false;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Daftarkan Usaha Baru";
     }
   }
 
@@ -257,13 +363,27 @@
     try {
       var merchants = await api.listMitraAdmin();
       if (!merchants.length) {
-        container.innerHTML = '<div class="empty-panel">Belum ada usaha terdaftar.</div>';
+        container.innerHTML = '<div class="empty-state"><p>Belum ada usaha terdaftar.</p></div>';
         return;
       }
       var publicBase = new URL("../", window.location.href);
       container.innerHTML = merchants.map(function (merchant) {
         var href = new URL("booking.html?mitra=" + encodeURIComponent(merchant.slug), publicBase).href;
-        return '<article class="admin-merchant-card"><h3>' + ui.escapeHtml(merchant.nama) + '</h3><p>' + ui.escapeHtml(merchant.email || "Email pemilik belum dicatat") + '</p><a href="' + ui.escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">Buka link booking</a><form class="merchant-phone-form" data-merchant-phone-form data-mitra-id="' + ui.escapeHtml(merchant.id) + '"><label>WhatsApp usaha untuk pelanggan<input type="tel" inputmode="tel" data-merchant-phone value="' + ui.escapeHtml(merchant.telepon || "") + '" placeholder="6281234567890" required></label><button class="button button-secondary" type="submit">Simpan nomor</button><p class="merchant-phone-error" data-merchant-phone-error role="alert" hidden></p></form></article>';
+        return (
+          '<article class="merchant-item">' +
+            '<h3>' + ui.escapeHtml(merchant.nama) + '</h3>' +
+            '<p>' + ui.escapeHtml(merchant.email || "Email pemilik belum dicatat") + '</p>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
+              '<a class="btn btn-secondary btn-sm" href="' + ui.escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">Buka Link Booking</a>' +
+              '<button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + ui.escapeHtml(href) + '">Salin Link</button>' +
+            '</div>' +
+            '<form class="inline-form" data-merchant-phone-form data-mitra-id="' + ui.escapeHtml(merchant.id) + '">' +
+              '<label>WhatsApp usaha untuk pelanggan<input type="tel" inputmode="tel" data-merchant-phone value="' + ui.escapeHtml(merchant.telepon || "") + '" placeholder="6281234567890" required></label>' +
+              '<button class="btn btn-secondary btn-sm" type="submit">Simpan Nomor</button>' +
+              '<p class="form-error" data-merchant-phone-error role="alert" hidden style="grid-column:1/-1; margin:0;"></p>' +
+            '</form>' +
+          '</article>'
+        );
       }).join("");
     } catch (error) {
       showPageError(error.message || "Daftar usaha tidak dapat dimuat.");

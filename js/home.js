@@ -4,17 +4,13 @@
   var api = window.NamaProdukAPI;
   var ui = window.NamaProdukUI;
 
-  var enrichedMitra = [];
-  var savedSlugs = {};
-  var filterState = {
+  var partners = [];
+  var state = {
     query: "",
-    categories: [],
-    maxPrice: 100000,
-    openEarly: false,
-    fastService: false,
-    budgetFriendly: false,
-    selectedDate: "",
-    sortBy: "recommended"
+    category: "",
+    price: "all",
+    hours: "all",
+    sort: "name",
   };
 
   document.addEventListener("DOMContentLoaded", initialize);
@@ -24,528 +20,333 @@
     var yearEl = document.getElementById("current-year");
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-    setupNavbar();
-    initializeDefaultSearchDate();
-    bindSearchAndFilterEvents();
-
-    await loadMitraData();
+    setupNavigation();
+    bindFilters();
+    await loadPartners();
   }
 
-  function setupNavbar() {
-    var header = document.querySelector(".site-header");
-    var toggle = document.getElementById("mobile-menu-toggle");
+  function setupNavigation() {
+    var toggle = document.getElementById("nav-toggle");
     var mobileNav = document.getElementById("mobile-nav");
+    if (!toggle || !mobileNav) return;
 
-    window.addEventListener("scroll", function () {
-      if (!header) return;
-      header.classList.toggle("is-scrolled", window.scrollY > 12);
-    }, { passive: true });
-
-    if (toggle && mobileNav) {
-      toggle.addEventListener("click", function () {
-        var expanded = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", String(!expanded));
-        mobileNav.hidden = expanded;
-      });
-
-      mobileNav.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
-          toggle.setAttribute("aria-expanded", "false");
-          mobileNav.hidden = true;
-        });
-      });
-    }
-  }
-
-  function initializeDefaultSearchDate() {
-    var dateInput = document.getElementById("hero-search-date");
-    if (!dateInput) return;
-    var tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    var maxDate = new Date();
-    maxDate.setDate(maxDate.getDate() + 14);
-    var minStr = formatDateISO(tomorrow);
-    var maxStr = formatDateISO(maxDate);
-    dateInput.min = minStr;
-    dateInput.max = maxStr;
-    dateInput.value = minStr;
-    filterState.selectedDate = minStr;
-  }
-
-  function formatDateISO(date) {
-    return (
-      date.getFullYear() +
-      "-" +
-      String(date.getMonth() + 1).padStart(2, "0") +
-      "-" +
-      String(date.getDate()).padStart(2, "0")
-    );
-  }
-
-  async function loadMitraData() {
-    var partnerList = document.getElementById("partner-list");
-    var featuredList = document.getElementById("featured-list");
-
-    try {
-      var rawList = await api.listMitra();
-      enrichedMitra = await Promise.all(
-        rawList.map(async function (item) {
-          var detail = await api.getMitraBySlug(item.slug);
-          var services = await api.listLayanan(item.id);
-          var visuals = ui.getMitraVisuals(item.slug, "");
-          var prices = services.map(function (s) { return Number(s.harga) || 0; });
-          var durations = services.map(function (s) { return Number(s.durasi) || 60; });
-          var minPrice = prices.length ? Math.min.apply(null, prices) : 0;
-          var maxServicePrice = prices.length ? Math.max.apply(null, prices) : 0;
-          var minDuration = durations.length ? Math.min.apply(null, durations) : 60;
-          var startHour = detail && detail.jamMulai ? Number(detail.jamMulai.split(":")[0]) : 9;
-
-          return {
-            id: item.id,
-            slug: item.slug,
-            nama: item.nama,
-            kategori: item.kategori,
-            alamat: item.alamat,
-            jamMulai: detail ? detail.jamMulai : "09:00",
-            jamSelesai: detail ? detail.jamSelesai : "17:00",
-            services: services,
-            minPrice: minPrice,
-            maxPrice: maxServicePrice,
-            minDuration: minDuration,
-            openEarly: startHour <= 9,
-            fastService: minDuration <= 30,
-            visuals: visuals
-          };
-        })
-      );
-
-      renderCategoryFilters();
-      renderPopularCounts();
-      renderFeaturedSection();
-      renderListingResults();
-    } catch (error) {
-      var errHtml = '<div class="notice notice-error" role="alert">Daftar mitra belum dapat dimuat. Silakan muat ulang halaman.</div>';
-      if (partnerList) partnerList.innerHTML = errHtml;
-      if (featuredList) featuredList.innerHTML = errHtml;
-    }
-  }
-
-  function bindSearchAndFilterEvents() {
-    // Category tabs in Hero Search Dock
-    document.querySelectorAll("[data-hero-cat]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var cat = btn.getAttribute("data-hero-cat");
-        document.querySelectorAll("[data-hero-cat]").forEach(function (b) {
-          var active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-selected", String(active));
-        });
-        var selectEl = document.getElementById("hero-search-category");
-        if (selectEl) selectEl.value = cat;
-        filterState.categories = cat ? [cat] : [];
-        syncSidebarCheckboxes();
-        renderListingResults();
-      });
+    toggle.addEventListener("click", function () {
+      var expanded = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!expanded));
+      mobileNav.hidden = expanded;
     });
 
-    // Hero Search Form Submit
+    mobileNav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        toggle.setAttribute("aria-expanded", "false");
+        mobileNav.hidden = true;
+      });
+    });
+  }
+
+  function bindFilters() {
     var heroForm = document.getElementById("hero-search-form");
-    if (heroForm) {
+    var heroInput = document.getElementById("hero-search-input");
+    var queryInput = document.getElementById("filter-query");
+    var priceSelect = document.getElementById("filter-price");
+    var hoursSelect = document.getElementById("filter-hours");
+    var sortSelect = document.getElementById("filter-sort");
+    var resetBtn = document.getElementById("filter-reset");
+
+    if (heroForm && heroInput) {
       heroForm.addEventListener("submit", function (event) {
         event.preventDefault();
-        var q = document.getElementById("hero-search-query").value.trim();
-        var cat = document.getElementById("hero-search-category").value;
-        var dateVal = document.getElementById("hero-search-date").value;
-        var budgetVal = Number(document.getElementById("hero-search-budget").value) || 100000;
-
-        filterState.query = q;
-        filterState.categories = cat ? [cat] : [];
-        filterState.selectedDate = dateVal;
-        filterState.maxPrice = budgetVal;
-
-        var inlineSearch = document.getElementById("listing-search-input");
-        if (inlineSearch) inlineSearch.value = q;
-
-        var slider = document.getElementById("filter-price-range");
-        if (slider) slider.value = String(budgetVal);
-        updateBudgetLabel();
-        syncHeroTabsFromCategories();
-        syncSidebarCheckboxes();
-        renderListingResults();
-
-        var explorer = document.getElementById("mitra");
-        if (explorer) explorer.scrollIntoView({ behavior: "smooth", block: "start" });
+        state.query = heroInput.value.trim();
+        if (queryInput) queryInput.value = state.query;
+        renderPartners();
+        var section = document.getElementById("mitra");
+        if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
 
-    // Inline Listing Search Input
-    var listingSearch = document.getElementById("listing-search-input");
-    if (listingSearch) {
-      listingSearch.addEventListener("input", function () {
-        filterState.query = listingSearch.value.trim();
-        var heroQuery = document.getElementById("hero-search-query");
-        if (heroQuery) heroQuery.value = filterState.query;
-        renderListingResults();
+    if (queryInput) {
+      queryInput.addEventListener("input", function () {
+        state.query = queryInput.value.trim();
+        if (heroInput) heroInput.value = state.query;
+        renderPartners();
       });
     }
 
-    // Budget Range Slider
-    var priceRange = document.getElementById("filter-price-range");
-    if (priceRange) {
-      priceRange.addEventListener("input", function () {
-        filterState.maxPrice = Number(priceRange.value);
-        updateBudgetLabel();
-        renderListingResults();
+    if (priceSelect) {
+      priceSelect.addEventListener("change", function () {
+        state.price = priceSelect.value;
+        renderPartners();
       });
     }
 
-    // Popular Feature Checkboxes
-    var chkEarly = document.getElementById("filter-open-early");
-    var chkFast = document.getElementById("filter-fast-service");
-    var chkBudget = document.getElementById("filter-budget-friendly");
-
-    if (chkEarly) {
-      chkEarly.addEventListener("change", function () {
-        filterState.openEarly = chkEarly.checked;
-        renderListingResults();
-      });
-    }
-    if (chkFast) {
-      chkFast.addEventListener("change", function () {
-        filterState.fastService = chkFast.checked;
-        renderListingResults();
-      });
-    }
-    if (chkBudget) {
-      chkBudget.addEventListener("change", function () {
-        filterState.budgetFriendly = chkBudget.checked;
-        renderListingResults();
+    if (hoursSelect) {
+      hoursSelect.addEventListener("change", function () {
+        state.hours = hoursSelect.value;
+        renderPartners();
       });
     }
 
-    // Sorting
-    var sortSelect = document.getElementById("listing-sort");
     if (sortSelect) {
       sortSelect.addEventListener("change", function () {
-        filterState.sortBy = sortSelect.value;
-        renderListingResults();
+        state.sort = sortSelect.value;
+        renderPartners();
       });
     }
 
-    // Reset Filters
-    var resetBtn = document.getElementById("reset-filters");
     if (resetBtn) {
-      resetBtn.addEventListener("click", resetAllFilters);
+      resetBtn.addEventListener("click", resetFilters);
     }
 
-    // Delegate Favorite Button & Reset inside partner-list
     var partnerList = document.getElementById("partner-list");
     if (partnerList) {
       partnerList.addEventListener("click", function (event) {
-        var favBtn = event.target.closest("[data-fav-slug]");
-        if (favBtn) {
-          var slug = favBtn.getAttribute("data-fav-slug");
-          savedSlugs[slug] = !savedSlugs[slug];
-          favBtn.classList.toggle("is-saved", Boolean(savedSlugs[slug]));
-          favBtn.setAttribute("aria-pressed", String(Boolean(savedSlugs[slug])));
-          return;
-        }
-        var emptyReset = event.target.closest("[data-action='reset-empty']");
-        if (emptyReset) {
-          resetAllFilters();
+        if (event.target.closest("[data-action='reset-empty']")) {
+          resetFilters();
         }
       });
     }
   }
 
-  function resetAllFilters() {
-    filterState.query = "";
-    filterState.categories = [];
-    filterState.maxPrice = 100000;
-    filterState.openEarly = false;
-    filterState.fastService = false;
-    filterState.budgetFriendly = false;
-    filterState.sortBy = "recommended";
+  function resetFilters() {
+    state.query = "";
+    state.category = "";
+    state.price = "all";
+    state.hours = "all";
+    state.sort = "name";
 
-    var heroQuery = document.getElementById("hero-search-query");
-    var heroCat = document.getElementById("hero-search-category");
-    var heroBudget = document.getElementById("hero-search-budget");
-    var inlineSearch = document.getElementById("listing-search-input");
-    var slider = document.getElementById("filter-price-range");
-    var sortSelect = document.getElementById("listing-sort");
-    var chkEarly = document.getElementById("filter-open-early");
-    var chkFast = document.getElementById("filter-fast-service");
-    var chkBudget = document.getElementById("filter-budget-friendly");
+    var heroInput = document.getElementById("hero-search-input");
+    var queryInput = document.getElementById("filter-query");
+    var priceSelect = document.getElementById("filter-price");
+    var hoursSelect = document.getElementById("filter-hours");
+    var sortSelect = document.getElementById("filter-sort");
 
-    if (heroQuery) heroQuery.value = "";
-    if (heroCat) heroCat.value = "";
-    if (heroBudget) heroBudget.value = "100000";
-    if (inlineSearch) inlineSearch.value = "";
-    if (slider) slider.value = "100000";
-    if (sortSelect) sortSelect.value = "recommended";
-    if (chkEarly) chkEarly.checked = false;
-    if (chkFast) chkFast.checked = false;
-    if (chkBudget) chkBudget.checked = false;
+    if (heroInput) heroInput.value = "";
+    if (queryInput) queryInput.value = "";
+    if (priceSelect) priceSelect.value = "all";
+    if (hoursSelect) hoursSelect.value = "all";
+    if (sortSelect) sortSelect.value = "name";
 
-    updateBudgetLabel();
-    syncHeroTabsFromCategories();
-    syncSidebarCheckboxes();
-    renderListingResults();
+    renderCategoryChips();
+    renderPartners();
   }
 
-  function updateBudgetLabel() {
-    var label = document.getElementById("budget-range-value");
-    if (!label) return;
-    if (filterState.maxPrice >= 100000) {
-      label.textContent = "Semua Harga (Hingga Rp 100.000+)";
-    } else {
-      label.textContent = "Mulai di bawah " + ui.formatRupiah(filterState.maxPrice);
+  async function loadPartners() {
+    var list = document.getElementById("partner-list");
+    var countEl = document.getElementById("partner-result-count");
+    try {
+      var raw = await api.listMitraDirektori();
+      partners = raw.map(enrichPartner);
+      renderCategoryChips();
+      renderFooterPartners();
+      renderPartners();
+    } catch (error) {
+      if (countEl) countEl.textContent = "Daftar tempat belum dapat dimuat.";
+      if (list) {
+        list.innerHTML =
+          '<div class="empty-state">' +
+            '<h3>Koneksi belum tersambung</h3>' +
+            '<p>' + ui.escapeHtml(error.message || "Silakan periksa internet Anda lalu muat ulang halaman.") + '</p>' +
+            '<button class="btn btn-primary btn-sm" type="button" onclick="window.location.reload()">Muat Ulang Halaman</button>' +
+          '</div>';
+      }
     }
   }
 
-  function renderCategoryFilters() {
-    var container = document.getElementById("category-filter-list");
+  function toMinutes(hhmm) {
+    if (!hhmm) return null;
+    var parts = hhmm.split(":").map(Number);
+    return (parts[0] || 0) * 60 + (parts[1] || 0);
+  }
+
+  function enrichPartner(item) {
+    var prices = item.layanan.map(function (s) { return Number(s.harga) || 0; });
+    var minPrice = prices.length ? Math.min.apply(null, prices) : 0;
+    var maxPrice = prices.length ? Math.max.apply(null, prices) : 0;
+    var openDays = item.jadwal.filter(function (d) { return d.buka; });
+    var todayInfo = ui.getJakartaDate();
+    var nowMins = ui.getJakartaMinutes();
+    var todaySchedule = item.jadwal.find(function (d) { return d.hari === todayInfo.weekday; });
+    var openToday = Boolean(todaySchedule && todaySchedule.buka);
+    var openNow = false;
+    if (openToday) {
+      var startM = toMinutes(todaySchedule.jamMulai);
+      var endM = toMinutes(todaySchedule.jamSelesai);
+      openNow = startM !== null && endM !== null && nowMins >= startM && nowMins < endM;
+    }
+
+    return Object.assign({}, item, {
+      minPrice: minPrice,
+      maxPrice: maxPrice,
+      openDays: openDays,
+      todaySchedule: todaySchedule,
+      openToday: openToday,
+      openNow: openNow,
+      visuals: ui.getMitraVisuals(item.kategori || item.slug, ""),
+    });
+  }
+
+  function renderCategoryChips() {
+    var container = document.getElementById("category-chips");
     if (!container) return;
 
     var counts = {};
-    enrichedMitra.forEach(function (m) {
-      counts[m.kategori] = (counts[m.kategori] || 0) + 1;
+    partners.forEach(function (p) {
+      var cat = p.kategori || "Layanan";
+      counts[cat] = (counts[cat] || 0) + 1;
     });
+    var categories = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b, "id"); });
 
-    var categories = Object.keys(counts).sort();
-    container.innerHTML = categories.map(function (cat) {
-      return (
-        '<label class="filter-check-item">' +
-          '<span class="filter-check-left">' +
-            '<input type="checkbox" data-category-check="' + ui.escapeHtml(cat) + '">' +
-            '<span>' + ui.escapeHtml(cat) + '</span>' +
-          '</span>' +
-          '<span class="filter-count">' + counts[cat] + '</span>' +
-        '</label>'
-      );
+    var html = '<button type="button" class="chip' + (state.category === "" ? " is-active" : "") + '" data-cat="" aria-pressed="' + (state.category === "") + '">Semua (' + partners.length + ')</button>';
+    html += categories.map(function (cat) {
+      var active = state.category === cat;
+      return '<button type="button" class="chip' + (active ? " is-active" : "") + '" data-cat="' + ui.escapeHtml(cat) + '" aria-pressed="' + active + '">' + ui.escapeHtml(cat) + ' (' + counts[cat] + ')</button>';
     }).join("");
 
-    container.addEventListener("change", function (event) {
-      var target = event.target;
-      if (!target.matches("[data-category-check]")) return;
-      var selected = [];
-      container.querySelectorAll("[data-category-check]:checked").forEach(function (input) {
-        selected.push(input.getAttribute("data-category-check"));
-      });
-      filterState.categories = selected;
-      var heroCat = document.getElementById("hero-search-category");
-      if (heroCat) heroCat.value = selected.length === 1 ? selected[0] : "";
-      syncHeroTabsFromCategories();
-      renderListingResults();
-    });
+    container.innerHTML = html;
+    container.onclick = function (event) {
+      var btn = event.target.closest("[data-cat]");
+      if (!btn) return;
+      state.category = btn.getAttribute("data-cat");
+      renderCategoryChips();
+      renderPartners();
+    };
   }
 
-  function renderPopularCounts() {
-    var cEarly = document.getElementById("count-open-early");
-    var cFast = document.getElementById("count-fast-service");
-    var cBudget = document.getElementById("count-budget-friendly");
-    if (cEarly) cEarly.textContent = enrichedMitra.filter(function (m) { return m.openEarly; }).length;
-    if (cFast) cFast.textContent = enrichedMitra.filter(function (m) { return m.fastService; }).length;
-    if (cBudget) cBudget.textContent = enrichedMitra.filter(function (m) { return m.minPrice <= 30000; }).length;
-  }
-
-  function syncSidebarCheckboxes() {
-    var container = document.getElementById("category-filter-list");
+  function renderFooterPartners() {
+    var container = document.getElementById("footer-partners");
     if (!container) return;
-    container.querySelectorAll("[data-category-check]").forEach(function (input) {
-      var cat = input.getAttribute("data-category-check");
-      input.checked = filterState.categories.indexOf(cat) !== -1;
+    var items = partners.slice(0, 4).map(function (p) {
+      return '<li><a href="booking.html?mitra=' + encodeURIComponent(p.slug) + '">' + ui.escapeHtml(p.nama) + '</a></li>';
+    }).join("");
+    container.innerHTML = items +
+      '<li><a href="mitra/login.html">Masuk Mitra (Pemilik Usaha)</a></li>' +
+      '<li><a href="admin/index.html">Halaman Admin Platform</a></li>';
+  }
+
+  function matchesPrice(partner) {
+    if (state.price === "all") return true;
+    if (!partner.layanan.length) return false;
+    return partner.layanan.some(function (s) {
+      if (state.price === "under-35") return s.harga <= 35000;
+      if (state.price === "under-60") return s.harga <= 60000;
+      if (state.price === "under-150") return s.harga <= 150000;
+      if (state.price === "over-100") return s.harga >= 100000;
+      return true;
     });
   }
 
-  function syncHeroTabsFromCategories() {
-    var activeCat = filterState.categories.length === 1 ? filterState.categories[0] : "";
-    document.querySelectorAll("[data-hero-cat]").forEach(function (btn) {
-      var match = btn.getAttribute("data-hero-cat") === activeCat && filterState.categories.length <= 1;
-      btn.classList.toggle("is-active", match);
-      btn.setAttribute("aria-selected", String(match));
-    });
-  }
-
-  function buildBookingHref(slug) {
-    var url = "booking.html?mitra=" + encodeURIComponent(slug);
-    if (filterState.selectedDate) {
-      url += "&tanggal=" + encodeURIComponent(filterState.selectedDate);
+  function matchesHours(partner) {
+    if (state.hours === "all") return true;
+    if (state.hours === "open-now") return partner.openNow;
+    if (state.hours === "early") {
+      return partner.openDays.some(function (d) { return d.jamMulai && d.jamMulai <= "09:00"; });
     }
-    return url;
+    if (state.hours === "late") {
+      return partner.openDays.some(function (d) { return d.jamSelesai && d.jamSelesai >= "18:00"; });
+    }
+    return true;
   }
 
-  function renderFeaturedSection() {
-    var container = document.getElementById("featured-list");
-    if (!container) return;
-
-    container.innerHTML = enrichedMitra.map(function (item) {
-      var v = item.visuals;
-      var badgeClass = v.badgeType === "gold" ? "media-badge--gold" : "media-badge--navy";
-      var topServices = item.services.slice(0, 3).map(function (s) {
-        return '<span class="service-chip">' + ui.escapeHtml(s.nama) + "</span>";
-      }).join("");
-
-      return (
-        '<article class="featured-card">' +
-          '<div class="featured-card-media">' +
-            '<img src="' + ui.escapeHtml(v.mainImage) + '" alt="' + ui.escapeHtml(item.nama) + '" loading="lazy">' +
-            '<span class="media-badge ' + badgeClass + '">' + ui.escapeHtml(v.badge) + '</span>' +
-            '<span class="media-rating" aria-label="Rating ' + ui.escapeHtml(v.rating) + ' dari 5">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>' +
-              ui.escapeHtml(v.rating) +
-            '</span>' +
-          '</div>' +
-          '<div class="featured-card-body">' +
-            '<span class="featured-card-cat">' + ui.escapeHtml(item.kategori) + ' · Jam ' + ui.escapeHtml(item.jamMulai) + '–' + ui.escapeHtml(item.jamSelesai) + '</span>' +
-            '<h3>' + ui.escapeHtml(item.nama) + '</h3>' +
-            '<div class="featured-card-loc">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
-              '<span>' + ui.escapeHtml(item.alamat) + '</span>' +
-            '</div>' +
-            '<div class="featured-services-preview">' + topServices + '</div>' +
-            '<div class="featured-card-footer">' +
-              '<div class="price-block">' +
-                '<small>Mulai dari</small>' +
-                '<strong>' + ui.formatRupiah(item.minPrice) + '</strong>' +
-              '</div>' +
-              '<a class="button button-primary button-small" href="' + buildBookingHref(item.slug) + '">Pilih Jadwal</a>' +
-            '</div>' +
-          '</div>' +
-        '</article>'
-      );
-    }).join("");
-  }
-
-  function renderListingResults() {
+  function renderPartners() {
     var list = document.getElementById("partner-list");
-    var counter = document.getElementById("listing-result-count");
+    var countEl = document.getElementById("partner-result-count");
     if (!list) return;
 
-    var q = filterState.query.toLowerCase();
-    var filtered = enrichedMitra.filter(function (item) {
+    var q = state.query.toLocaleLowerCase("id");
+    var filtered = partners.filter(function (p) {
+      if (state.category && p.kategori !== state.category) return false;
+      if (!matchesPrice(p)) return false;
+      if (!matchesHours(p)) return false;
       if (q) {
-        var inName = item.nama.toLowerCase().indexOf(q) !== -1;
-        var inCat = item.kategori.toLowerCase().indexOf(q) !== -1;
-        var inAddr = item.alamat.toLowerCase().indexOf(q) !== -1;
-        var inServ = item.services.some(function (s) {
-          return s.nama.toLowerCase().indexOf(q) !== -1;
-        });
-        if (!inName && !inCat && !inAddr && !inServ) return false;
+        var text = [p.nama, p.kategori, p.alamat].concat(p.layanan.map(function (s) { return s.nama; }))
+          .join(" ")
+          .toLocaleLowerCase("id");
+        if (text.indexOf(q) === -1) return false;
       }
-      if (filterState.categories.length && filterState.categories.indexOf(item.kategori) === -1) {
-        return false;
-      }
-      if (filterState.maxPrice < 100000 && item.minPrice > filterState.maxPrice) {
-        return false;
-      }
-      if (filterState.openEarly && !item.openEarly) return false;
-      if (filterState.fastService && !item.fastService) return false;
-      if (filterState.budgetFriendly && item.minPrice > 30000) return false;
       return true;
     });
 
     filtered.sort(function (a, b) {
-      if (filterState.sortBy === "price-asc") return a.minPrice - b.minPrice;
-      if (filterState.sortBy === "price-desc") return b.minPrice - a.minPrice;
-      if (filterState.sortBy === "rating-desc") return Number(b.visuals.rating) - Number(a.visuals.rating);
-      if (filterState.sortBy === "name-asc") return a.nama.localeCompare(b.nama, "id");
-      return b.visuals.reviews - a.visuals.reviews;
+      if (state.sort === "price-asc") return a.minPrice - b.minPrice || a.nama.localeCompare(b.nama, "id");
+      if (state.sort === "price-desc") return b.maxPrice - a.maxPrice || a.nama.localeCompare(b.nama, "id");
+      return a.nama.localeCompare(b.nama, "id");
     });
 
-    if (counter) {
-      counter.innerHTML =
-        "Menampilkan <strong>" +
-        filtered.length +
-        "</strong> dari <strong>" +
-        enrichedMitra.length +
-        "</strong> mitra usaha terverifikasi";
+    if (countEl) {
+      countEl.textContent = "Menampilkan " + filtered.length + " dari " + partners.length + " tempat layanan.";
     }
 
-    if (!filtered.length) {
+    if (!partners.length) {
       list.innerHTML =
-        '<div class="empty-state" style="margin: 12px 0; max-width: none;">' +
-          '<div class="empty-state-icon" aria-hidden="true">' +
-            '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>' +
-          '</div>' +
-          '<h3>Tidak ada mitra yang sesuai filter</h3>' +
-          '<p>Coba perluas rentang harga atau hapus salah satu filter pencarian untuk melihat seluruh jadwal layanan yang tersedia.</p>' +
-          '<button type="button" class="button button-primary button-small" data-action="reset-empty">Reset Semua Filter</button>' +
+        '<div class="empty-state">' +
+          '<h3>Belum ada tempat layanan yang aktif</h3>' +
+          '<p>Silakan kembali lagi nanti atau hubungi pengelola platform.</p>' +
         '</div>';
       return;
     }
 
-    list.innerHTML = filtered.map(function (item) {
-      var v = item.visuals;
-      var isSaved = Boolean(savedSlugs[item.slug]);
-      var badgeClass = v.badgeType === "gold" ? "media-badge--gold" : "media-badge--navy";
-      var facilitiesHtml = v.facilities.slice(0, 4).map(function (fac) {
-        return (
-          '<span class="partner-facility">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>' +
-            ui.escapeHtml(fac) +
-          '</span>'
-        );
-      }).join("");
+    if (!filtered.length) {
+      list.innerHTML =
+        '<div class="empty-state">' +
+          '<h3>Tidak ada tempat yang cocok</h3>' +
+          '<p>Coba ganti kata kunci pencarian atau pilih "Semua harga" dan "Semua jam".</p>' +
+          '<button class="btn btn-primary btn-sm" type="button" data-action="reset-empty">Tampilkan Semua Tempat</button>' +
+        '</div>';
+      return;
+    }
 
-      var servicesSummary = item.services.map(function (s) {
-        return s.nama + " (" + ui.formatRupiah(s.harga) + ")";
-      }).join(" · ");
+    list.innerHTML = filtered.map(renderCard).join("");
+  }
 
-      return (
-        '<article class="partner-card">' +
-          '<div class="partner-card-thumb">' +
-            '<img src="' + ui.escapeHtml(v.mainImage) + '" alt="' + ui.escapeHtml(item.nama) + '" loading="lazy">' +
-            '<span class="media-badge ' + badgeClass + '">' + ui.escapeHtml(v.badge) + '</span>' +
-            '<button type="button" class="favorite-btn' + (isSaved ? " is-saved" : "") + '" data-fav-slug="' + ui.escapeHtml(item.slug) + '" aria-label="Simpan ' + ui.escapeHtml(item.nama) + '" aria-pressed="' + isSaved + '">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>' +
-            '</button>' +
-          '</div>' +
-          '<div class="partner-card-info">' +
-            '<div>' +
-              '<div class="partner-title-row">' +
-                '<span class="tag">' + ui.escapeHtml(item.kategori) + '</span>' +
-                '<span class="star-row" aria-hidden="true">★★★★★</span>' +
-              '</div>' +
-              '<h3>' + ui.escapeHtml(item.nama) + '</h3>' +
-              '<div class="partner-meta-line">' +
-                '<span>' +
-                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
-                  ui.escapeHtml(item.alamat) +
-                '</span>' +
-                '<span>' +
-                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' +
-                  'Buka ' + ui.escapeHtml(item.jamMulai) + '–' + ui.escapeHtml(item.jamSelesai) +
-                '</span>' +
-              '</div>' +
-              '<div class="partner-perk-banner">' +
-                '<strong>Pesan tanpa akun</strong> · ' + ui.escapeHtml(item.services.length) + ' pilihan layanan: ' + ui.escapeHtml(servicesSummary) +
-              '</div>' +
+  function renderCard(partner) {
+    var todayText;
+    if (!partner.todaySchedule) {
+      todayText = "Jadwal " + ui.escapeHtml(partner.jamMulai) + "–" + ui.escapeHtml(partner.jamSelesai);
+    } else if (!partner.openToday) {
+      todayText = '<span class="closed-now">Hari ini tutup</span> · Buka ' + partner.openDays.length + ' hari/minggu';
+    } else if (partner.openNow) {
+      todayText = '<span class="open-now">Sedang buka</span> · Tutup ' + ui.escapeHtml(partner.todaySchedule.jamSelesai) + ' WIB';
+    } else {
+      todayText = 'Hari ini: ' + ui.escapeHtml(partner.todaySchedule.jamMulai) + '–' + ui.escapeHtml(partner.todaySchedule.jamSelesai) + ' WIB';
+    }
+
+    var servicesHtml = partner.layanan.length
+      ? '<ul class="service-mini">' +
+          partner.layanan.slice(0, 3).map(function (s) {
+            return '<li><span>' + ui.escapeHtml(s.nama) + ' (' + ui.formatDuration(s.durasi) + ')</span><strong>' + ui.formatRupiah(s.harga) + '</strong></li>';
+          }).join("") +
+          (partner.layanan.length > 3 ? '<li class="more">+ ' + (partner.layanan.length - 3) + ' layanan lainnya</li>' : "") +
+        '</ul>'
+      : '<p class="muted" style="margin:0;">Belum ada layanan tercantum.</p>';
+
+    return (
+      '<article class="mitra-card">' +
+        '<div class="mitra-card-img">' +
+          '<img src="' + ui.escapeHtml(partner.visuals.mainImage) + '" alt="Foto ' + ui.escapeHtml(partner.nama) + '" loading="lazy">' +
+          '<span class="tag">' + ui.escapeHtml(partner.kategori || "Layanan") + '</span>' +
+        '</div>' +
+        '<div class="mitra-card-body">' +
+          '<h3>' + ui.escapeHtml(partner.nama) + '</h3>' +
+          '<ul class="meta-list">' +
+            '<li>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+              '<span>' + ui.escapeHtml(partner.alamat || "Alamat belum dicantumkan") + '</span>' +
+            '</li>' +
+            '<li>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' +
+              '<span>' + todayText + '</span>' +
+            '</li>' +
+          '</ul>' +
+          servicesHtml +
+          '<div class="mitra-card-foot">' +
+            '<div class="price-from">' +
+              '<small>Mulai dari</small>' +
+              '<strong>' + (partner.layanan.length ? ui.formatRupiah(partner.minPrice) : "—") + '</strong>' +
             '</div>' +
-            '<div class="partner-facilities">' + facilitiesHtml + '</div>' +
+            '<a class="btn btn-primary" href="booking.html?mitra=' + encodeURIComponent(partner.slug) + '">Pesan di Sini →</a>' +
           '</div>' +
-          '<div class="partner-card-aside">' +
-            '<div class="rating-score-cluster">' +
-              '<div class="rating-score-text">' +
-                '<strong>' + ui.escapeHtml(v.ratingLabel) + '</strong>' +
-                '<span>' + ui.escapeHtml(v.reviews) + ' ulasan</span>' +
-              '</div>' +
-              '<div class="rating-score-pill" aria-label="Skor ' + ui.escapeHtml(v.rating) + '">' + ui.escapeHtml(v.rating) + '</div>' +
-            '</div>' +
-            '<div class="partner-price-cta">' +
-              '<div class="partner-price-box">' +
-                '<small>Mulai dari</small>' +
-                '<strong>' + ui.formatRupiah(item.minPrice) + '</strong>' +
-                '<span class="fee-note">Bebas biaya admin</span>' +
-              '</div>' +
-              '<a class="button button-primary button-small button-full" href="' + buildBookingHref(item.slug) + '">' +
-                'Lihat halaman booking' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>' +
-              '</a>' +
-            '</div>' +
-          '</div>' +
-        '</article>'
-      );
-    }).join("");
+        '</div>' +
+      '</article>'
+    );
   }
 })();

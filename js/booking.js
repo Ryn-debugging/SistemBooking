@@ -1,51 +1,66 @@
 (function () {
   "use strict";
+
   var api = window.NamaProdukAPI;
   var ui = window.NamaProdukUI;
-  var mitra;
+
+  var mitra = null;
   var layanan = [];
+  var weeklySchedule = [];
   var selectedService = null;
   var selectedDate = "";
   var selectedSlot = null;
-  var weeklySchedule = [];
+  var partySize = 1;
   var isSubmitting = false;
   var slotRequestId = 0;
+
+  var DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
   document.addEventListener("DOMContentLoaded", initialize);
 
   async function initialize() {
     ui.applyProductName();
-    var slug = new URLSearchParams(window.location.search).get("mitra");
+    var params = new URLSearchParams(window.location.search);
+    var slug = params.get("mitra");
+    var requestedDate = params.get("tanggal");
     var loading = document.getElementById("booking-loading");
+
     try {
       if (!slug) {
         showNotFound();
         return;
       }
+
       mitra = await api.getMitraBySlug(slug);
       if (!mitra) {
         showNotFound();
         return;
       }
-      ui.setPageBrand(mitra.nama, "Booking " + mitra.nama + " | " + ui.PRODUCT_NAME, mitra.nama + ", ke bagian atas halaman booking");
-      updateWhatsAppLinks("Halo " + mitra.nama + ", saya ingin bertanya mengenai layanan dan booking.");
-      layanan = await api.listLayanan(mitra.id);
-      weeklySchedule = await api.getJadwalMingguan(mitra.id);
-      document.getElementById("business-category").textContent = mitra.kategori;
-      document.getElementById("business-name").textContent = mitra.nama;
-      document.getElementById("business-address").textContent = mitra.alamat;
-      renderBusinessHours();
-      populateBusinessVisuals();
+
+      ui.setPageBrand(mitra.nama, "Pesan di " + mitra.nama + " — " + ui.PRODUCT_NAME);
+      updateWhatsAppLinks("Halo " + mitra.nama + ", saya ingin bertanya tentang layanan dan jadwal.");
+
+      var loaded = await Promise.all([
+        api.listLayanan(mitra.id, false),
+        api.getJadwalMingguan(mitra.id),
+      ]);
+      layanan = loaded[0];
+      weeklySchedule = loaded[1];
+
+      populateBusinessHeader();
       document.getElementById("booking-content").hidden = false;
+
       renderServices();
-      renderDates();
+      renderDates(requestedDate);
+      bindStaticEvents();
+      await renderSlots();
       updateCustomerForm();
-      document.getElementById("mobile-receipt-bar").hidden = false;
+
       if (!layanan.length) {
-        showError("Mitra ini belum menyediakan layanan untuk dipesan.");
+        showError("Tempat ini belum menambahkan daftar layanan.");
       }
     } catch (error) {
-      showError(error.message || "Halaman booking belum dapat dimuat. Silakan muat ulang.");
+      showError(error.message || "Halaman pemesanan belum dapat dimuat. Silakan muat ulang.");
       document.getElementById("booking-content").hidden = false;
     } finally {
       loading.hidden = true;
@@ -69,64 +84,125 @@
     error.hidden = true;
   }
 
+  function populateBusinessHeader() {
+    document.getElementById("business-category").textContent = mitra.kategori || "Layanan";
+    document.getElementById("business-name").textContent = mitra.nama;
+    document.getElementById("business-address").textContent = mitra.alamat || "Alamat belum dicantumkan";
+
+    var photo = document.getElementById("business-photo");
+    var visuals = ui.getMitraVisuals(mitra.kategori || mitra.slug, "");
+    if (photo) {
+      photo.src = visuals.mainImage;
+      photo.alt = "Foto " + mitra.nama;
+    }
+
+    var todayWeekday = ui.getJakartaDate().weekday;
+    var hoursEl = document.getElementById("business-hours-value");
+    hoursEl.innerHTML = weeklySchedule.map(function (item) {
+      var isToday = item.hari === todayWeekday;
+      var cls = (isToday ? "is-today " : "") + (item.buka ? "" : "is-closed");
+      return (
+        '<li class="' + cls.trim() + '">' +
+          '<strong>' + DAY_NAMES[item.hari] + (isToday ? " (Hari ini)" : "") + '</strong>' +
+          '<span>' + (item.buka ? ui.escapeHtml(item.jamMulai + "–" + item.jamSelesai) : "Tutup") + '</span>' +
+          (item.buka && item.istirahatMulai
+            ? '<span style="display:block; font-size:0.78rem; color:var(--muted);">Istirahat ' + ui.escapeHtml(item.istirahatMulai + "–" + item.istirahatSelesai) + "</span>"
+            : "") +
+        '</li>'
+      );
+    }).join("");
+  }
+
   function renderServices() {
     var list = document.getElementById("service-list");
+    if (!layanan.length) {
+      list.innerHTML = '<div class="empty-state"><p>Belum ada layanan yang tersedia.</p></div>';
+      return;
+    }
+
     list.innerHTML = layanan.map(function (item) {
-      return '<button class="service-option" type="button" data-service-id="' + ui.escapeHtml(item.id) + '" aria-pressed="false"><strong>' + ui.escapeHtml(item.nama) + '</strong><span>' + item.durasi + ' menit · ' + ui.formatRupiah(item.harga) + '</span></button>';
+      return (
+        '<button class="option-card" type="button" data-service-id="' + ui.escapeHtml(item.id) + '" aria-pressed="false">' +
+          '<strong>' + ui.escapeHtml(item.nama) + '</strong>' +
+          '<span>Lama pengerjaan: ' + ui.escapeHtml(ui.formatDuration(item.durasi)) + '</span>' +
+          '<span class="price">' + ui.formatRupiah(item.harga) + '</span>' +
+        '</button>'
+      );
     }).join("");
+
     list.addEventListener("click", function (event) {
       var button = event.target.closest("[data-service-id]");
       if (!button) return;
-      selectedService = layanan.find(function (item) { return item.id === button.dataset.serviceId; });
+      selectedService = layanan.find(function (item) { return item.id === button.dataset.serviceId; }) || null;
       selectedSlot = null;
       clearError();
-      list.querySelectorAll(".service-option").forEach(function (option) {
+
+      list.querySelectorAll(".option-card").forEach(function (option) {
         var selected = option === button;
         option.classList.toggle("is-selected", selected);
         option.setAttribute("aria-pressed", String(selected));
       });
+
+      document.getElementById("service-section").classList.add("is-done");
+      document.getElementById("schedule-section").classList.remove("is-locked");
+
       renderSlots();
       updateCustomerForm();
     });
   }
 
-  function renderBusinessHours() {
-    var days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    var list = document.getElementById("business-hours-value");
-    list.innerHTML = weeklySchedule.map(function (item) {
-      return '<article class="business-hours-card' + (item.buka ? "" : " is-closed") + '"><strong>' +
-        days[item.hari] + '</strong><span>' +
-        (item.buka ? ui.escapeHtml(item.jamMulai + "–" + item.jamSelesai) : "Tutup") +
-        (item.buka && item.istirahatMulai
-          ? '<small>Istirahat ' + ui.escapeHtml(item.istirahatMulai + "–" + item.istirahatSelesai) + "</small>"
-          : "") +
-        "</span></article>";
-    }).join("");
-  }
-
-  function renderDates() {
+  function renderDates(requestedDate) {
     var list = document.getElementById("date-list");
-    var today = getJakartaDate();
+    var today = ui.getJakartaDate();
     var dates = [];
+
     for (var offset = 0; offset < 14; offset += 1) {
       var date = new Date(Date.UTC(today.year, today.month - 1, today.day + offset, 12));
+      var iso = formatInputDate(date);
+      var weekday = date.getUTCDay();
+      var dayRule = weeklySchedule.find(function (w) { return w.hari === weekday; });
       dates.push({
         date: date,
-        value: formatInputDate(date),
+        value: iso,
+        weekday: weekday,
+        isOpen: dayRule ? dayRule.buka : true,
         isToday: offset === 0,
+        isTomorrow: offset === 1,
       });
     }
-    selectedDate = dates[0].value;
-    list.innerHTML = dates.map(function (item, index) {
-      var weekday = item.isToday ? "Hari ini" : new Intl.DateTimeFormat("id-ID", { weekday: "short", timeZone: "Asia/Jakarta" }).format(item.date);
-      return '<button type="button" class="date-option' + (index === 0 ? " is-selected" : "") + '" data-date="' + item.value + '" aria-pressed="' + (index === 0) + '"><span>' + ui.escapeHtml(weekday) + '</span><strong>' + item.date.getUTCDate() + " " + ui.escapeHtml(new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "Asia/Jakarta" }).format(item.date)) + "</strong></button>";
+
+    var matched = requestedDate && dates.find(function (d) { return d.value === requestedDate && d.isOpen; });
+    var firstOpen = dates.find(function (d) { return d.isOpen; }) || dates[0];
+    selectedDate = (matched || firstOpen).value;
+
+    list.innerHTML = dates.map(function (item) {
+      var dayLabel = item.isToday
+        ? "Hari ini"
+        : item.isTomorrow
+          ? "Besok"
+          : new Intl.DateTimeFormat("id-ID", { weekday: "short", timeZone: "UTC" }).format(item.date);
+      var monthLabel = item.isOpen
+        ? new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "UTC" }).format(item.date)
+        : "Tutup";
+      var isSel = item.value === selectedDate;
+      return (
+        '<button type="button" class="date-chip' +
+          (isSel ? " is-selected" : "") +
+          (item.isOpen ? "" : " is-closed") +
+        '" data-date="' + item.value + '" aria-pressed="' + isSel + '">' +
+          '<span>' + ui.escapeHtml(dayLabel) + '</span>' +
+          '<strong>' + item.date.getUTCDate() + '</strong>' +
+          '<small>' + ui.escapeHtml(monthLabel) + '</small>' +
+        '</button>'
+      );
     }).join("");
+
     list.addEventListener("click", function (event) {
       var button = event.target.closest("[data-date]");
       if (!button) return;
       selectedDate = button.dataset.date;
       selectedSlot = null;
-      list.querySelectorAll(".date-option").forEach(function (option) {
+      list.querySelectorAll(".date-chip").forEach(function (option) {
         var selected = option === button;
         option.classList.toggle("is-selected", selected);
         option.setAttribute("aria-pressed", String(selected));
@@ -138,304 +214,332 @@
 
   async function renderSlots() {
     var list = document.getElementById("slot-list");
+    var hintEl = document.getElementById("selected-slot-hint");
+    if (hintEl) hintEl.hidden = true;
     var requestId = ++slotRequestId;
+
     if (!selectedService) {
-      list.innerHTML = '<p class="slot-empty">Pilih layanan terlebih dahulu untuk melihat waktu yang tersedia.</p>';
+      list.innerHTML = '<p class="slot-message">Pilih salah satu layanan di Langkah 1 dulu untuk melihat jam yang kosong.</p>';
       return;
     }
-    var partySize = Number(document.getElementById("party-size").value);
-    if (!Number.isInteger(partySize) || partySize < 1 || partySize > 12) {
-      list.innerHTML = '<p class="slot-empty">Masukkan jumlah orang antara 1 sampai 12 untuk melihat waktu yang tersedia.</p>';
+
+    var weekday = new Date(selectedDate + "T12:00:00Z").getUTCDay();
+    var dayRule = weeklySchedule.find(function (w) { return w.hari === weekday; });
+    if (dayRule && !dayRule.buka) {
+      list.innerHTML = '<p class="slot-message">Tempat libur/tutup pada hari ' + DAY_NAMES[weekday] + '. Silakan pilih tanggal lain di atas.</p>';
       return;
     }
+
     var serviceId = selectedService.id;
     var date = selectedDate;
-    list.innerHTML = '<p class="slot-empty">Memuat slot waktu…</p>';
+    var currentParty = partySize;
+    list.innerHTML = '<p class="slot-message">Sedang memeriksa jam yang tersedia…</p>';
+
     try {
-      var slots = await api.getSlotTersedia(mitra.id, serviceId, date, partySize);
+      var slots = await api.getSlotTersedia(mitra.id, serviceId, date, currentParty);
       if (requestId !== slotRequestId) return;
+
       if (!slots.length || slots.every(function (slot) { return !slot.tersedia; })) {
-        list.innerHTML = '<p class="slot-empty">Tidak tersedia waktu berurutan untuk rombongan sebanyak ' + partySize + ' orang pada tanggal ini. Coba kurangi jumlah orang atau pilih tanggal lain.</p>';
+        list.innerHTML =
+          '<p class="slot-message">' +
+            (currentParty > 1
+              ? 'Tidak ada jam kosong berturut-turut untuk ' + currentParty + ' orang di tanggal ini. Coba kurangi jumlah orang atau pilih tanggal besok.'
+              : 'Semua jam sudah penuh atau lewat pada tanggal ini. Silakan pilih tanggal lain di atas.') +
+          '</p>';
         return;
       }
+
       list.innerHTML = slots.map(function (slot) {
-        var label = slot.status === "terisi" ? "Terisi" : slot.status === "ditutup" ? "Ditutup" : slot.status === "lewat" ? "Lewat" : "Kosong";
-        return '<button type="button" class="slot-option' + (slot.status === "ditutup" ? " is-closed" : "") + (selectedSlot && selectedSlot.jamMulai === slot.jamMulai ? " is-selected" : "") + '" data-time="' + slot.jamMulai + '" ' + (!slot.tersedia ? "disabled" : "") + ' aria-label="' + slot.jamMulai + ", " + label + '">' + slot.jamMulai + (slot.tersedia ? "" : " · " + label) + "</button>";
+        var label = slot.status === "terisi"
+          ? "Penuh"
+          : slot.status === "ditutup"
+            ? "Tutup"
+            : slot.status === "lewat"
+              ? "Lewat"
+              : "Kosong";
+        var isSel = selectedSlot && selectedSlot.jamMulai === slot.jamMulai;
+        return (
+          '<button type="button" class="slot-btn' + (isSel ? " is-selected" : "") + '" data-time="' + slot.jamMulai + '" data-end="' + slot.jamSelesai + '"' +
+          (!slot.tersedia ? " disabled" : "") +
+          ' aria-label="Pukul ' + slot.jamMulai + ', ' + label + '">' +
+            slot.jamMulai +
+            (slot.tersedia ? "" : "<small>" + label + "</small>") +
+          '</button>'
+        );
       }).join("");
     } catch (error) {
       if (requestId !== slotRequestId) return;
-      list.innerHTML = '<p class="slot-empty">Slot belum dapat dimuat. ' + ui.escapeHtml(error.message) + "</p>";
+      list.innerHTML = '<p class="slot-message">Jam belum dapat dimuat: ' + ui.escapeHtml(error.message) + '</p>';
     }
   }
 
-  document.getElementById("slot-list").addEventListener("click", function (event) {
-    var button = event.target.closest("[data-time]");
-    if (!button || button.disabled) return;
-    selectedSlot = { jamMulai: button.dataset.time };
-    document.querySelectorAll(".slot-option").forEach(function (option) {
-      option.classList.toggle("is-selected", option === button);
-    });
-    updateCustomerForm();
-  });
+  function bindStaticEvents() {
+    var minusBtn = document.getElementById("party-minus");
+    var plusBtn = document.getElementById("party-plus");
+    var display = document.getElementById("party-display");
+    var hiddenInput = document.getElementById("party-size");
 
-  document.getElementById("party-size").addEventListener("input", function () {
-    var input = document.getElementById("party-size");
-    var value = Number(input.value);
-    if (!Number.isInteger(value) || value < 1 || value > 12) {
-      input.setCustomValidity("Jumlah orang harus antara 1 sampai 12.");
-    } else {
-      input.setCustomValidity("");
+    function updatePartyButtons() {
+      display.textContent = String(partySize) + " orang";
+      hiddenInput.value = String(partySize);
+      minusBtn.disabled = partySize <= 1;
+      plusBtn.disabled = partySize >= 12;
     }
-    selectedSlot = null;
-    renderSlots();
-    updateCustomerForm();
-  });
+    updatePartyButtons();
 
-  document.getElementById("customer-name").addEventListener("input", function () {
-    document.getElementById("form-error").hidden = true;
-    updateCustomerForm();
-  });
-  document.getElementById("customer-phone").addEventListener("input", function () {
-    document.getElementById("form-error").hidden = true;
-    updateCustomerForm();
-  });
-  document.getElementById("receipt-guide").addEventListener("click", function () {
-    var target = getNextBookingTarget();
-    target.element.scrollIntoView({ behavior: "smooth", block: "center" });
-    if (target.focus) target.element.focus({ preventScroll: true });
-  });
-  document.getElementById("mobile-receipt-button").addEventListener("click", function () {
-    document.getElementById("customer-step").scrollIntoView({ behavior: "smooth", block: "center" });
-  });
+    minusBtn.addEventListener("click", function () {
+      if (partySize <= 1) return;
+      partySize -= 1;
+      selectedSlot = null;
+      updatePartyButtons();
+      renderSlots();
+      updateCustomerForm();
+    });
 
-  document.getElementById("party-size").addEventListener("change", function (event) {
-    if (!event.target.checkValidity()) event.target.reportValidity();
-  });
+    plusBtn.addEventListener("click", function () {
+      if (partySize >= 12) return;
+      partySize += 1;
+      selectedSlot = null;
+      updatePartyButtons();
+      renderSlots();
+      updateCustomerForm();
+    });
+
+    document.getElementById("slot-list").addEventListener("click", function (event) {
+      var button = event.target.closest("[data-time]");
+      if (!button || button.disabled) return;
+      selectedSlot = { jamMulai: button.dataset.time, jamSelesai: button.dataset.end };
+
+      document.querySelectorAll(".slot-btn").forEach(function (option) {
+        option.classList.toggle("is-selected", option === button);
+      });
+
+      var hintEl = document.getElementById("selected-slot-hint");
+      if (hintEl) {
+        hintEl.textContent = "Jam dipilih: pukul " + selectedSlot.jamMulai + " – " + selectedSlot.jamSelesai + " WIB";
+        hintEl.hidden = false;
+      }
+
+      document.getElementById("schedule-section").classList.add("is-done");
+      updateCustomerForm();
+    });
+
+    document.getElementById("customer-name").addEventListener("input", function () {
+      document.getElementById("form-error").hidden = true;
+      updateCustomerForm();
+    });
+    document.getElementById("customer-phone").addEventListener("input", function () {
+      document.getElementById("form-error").hidden = true;
+      updateCustomerForm();
+    });
+
+    document.getElementById("receipt-guide").addEventListener("click", function () {
+      var target = getNextBookingTarget();
+      if (target && target.element) {
+        target.element.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (target.focus) target.element.focus({ preventScroll: true });
+      }
+    });
+
+    document.getElementById("customer-form").addEventListener("submit", handleSubmit);
+
+    document.getElementById("copy-code-btn").addEventListener("click", async function () {
+      var code = document.getElementById("success-code").textContent;
+      try {
+        await ui.copyText(code);
+        ui.toast("Kode pesanan " + code + " berhasil disalin.", "success");
+      } catch (e) {
+        ui.toast("Silakan catat kode: " + code);
+      }
+    });
+
+    document.getElementById("book-again-btn").addEventListener("click", function () {
+      window.location.reload();
+    });
+  }
 
   function updateCustomerForm() {
-    var partySize = Number(document.getElementById("party-size").value);
-    var validPartySize = Number.isInteger(partySize) && partySize >= 1 && partySize <= 12;
     var endTime = "—";
-    if (selectedService && selectedSlot && validPartySize) {
+    if (selectedService && selectedSlot) {
       var duration = selectedService.durasi * partySize;
-      var timeParts = selectedSlot.jamMulai.split(":").map(Number);
-      var endMinutes = timeParts[0] * 60 + timeParts[1] + duration;
+      var parts = selectedSlot.jamMulai.split(":").map(Number);
+      var endMinutes = parts[0] * 60 + parts[1] + duration;
       endTime = String(Math.floor(endMinutes / 60)).padStart(2, "0") + ":" + String(endMinutes % 60).padStart(2, "0");
     }
+
     var dateSummary = selectedDate
-      ? ui.formatTanggal(selectedDate)
-      : "Pilih tanggal";
+      ? ui.formatTanggal(selectedDate, { weekday: "long", day: "numeric", month: "long" })
+      : "Belum dipilih";
+
     var name = document.getElementById("customer-name").value.trim();
     var phone = document.getElementById("customer-phone").value.trim();
     var complete = Boolean(
       selectedService &&
       selectedDate &&
       selectedSlot &&
-      validPartySize &&
       name.length >= 2 &&
       ui.isValidIndonesianPhone(phone),
     );
+
     document.getElementById("booking-summary").innerHTML =
-      '<h3>Struk booking</h3>' +
-      '<div class="summary-row"><span>Usaha</span><strong>' + ui.escapeHtml(mitra.nama) + '</strong></div>' +
-      '<div class="summary-row"><span>Layanan</span><strong>' + (selectedService ? ui.escapeHtml(selectedService.nama) : "Pilih layanan") + '</strong></div>' +
-      '<div class="summary-row"><span>Durasi</span><strong>' + (selectedService ? selectedService.durasi + " menit per orang" : "—") + '</strong></div>' +
-      '<div class="summary-row"><span>Jumlah orang</span><strong>' + (validPartySize ? partySize + " orang" : "Periksa jumlah") + '</strong></div>' +
-      '<div class="summary-row"><span>Tanggal</span><strong>' + ui.escapeHtml(dateSummary) + '</strong></div>' +
-      '<div class="summary-row"><span>Waktu</span><strong>' + (selectedSlot ? selectedSlot.jamMulai + "–" + endTime : "Pilih slot") + '</strong></div>' +
-      '<div class="receipt-total"><span>Total estimasi</span><strong>' + (selectedService && validPartySize ? ui.formatRupiah(selectedService.harga * partySize) : "—") + '</strong></div>';
+      '<div class="summary-rows">' +
+        '<div class="summary-row"><span>Tempat</span><strong>' + ui.escapeHtml(mitra.nama) + '</strong></div>' +
+        '<div class="summary-row"><span>Layanan</span><strong class="' + (selectedService ? "" : "empty") + '">' + (selectedService ? ui.escapeHtml(selectedService.nama) : "Belum dipilih") + '</strong></div>' +
+        '<div class="summary-row"><span>Jumlah orang</span><strong>' + partySize + ' orang</strong></div>' +
+        '<div class="summary-row"><span>Tanggal</span><strong>' + ui.escapeHtml(dateSummary) + '</strong></div>' +
+        '<div class="summary-row"><span>Jam</span><strong class="' + (selectedSlot ? "" : "empty") + '">' + (selectedSlot ? selectedSlot.jamMulai + "–" + endTime + " WIB" : "Belum dipilih") + '</strong></div>' +
+      '</div>' +
+      '<div class="summary-total">' +
+        '<span>Perkiraan bayar di tempat</span>' +
+        '<strong>' + (selectedService ? ui.formatRupiah(selectedService.harga * partySize) : "Rp 0") + '</strong>' +
+      '</div>';
+
     var guideButton = document.getElementById("receipt-guide");
     var confirmButton = document.getElementById("confirm-booking");
     guideButton.hidden = complete;
     confirmButton.hidden = !complete;
-    confirmButton.textContent = "Booking sekarang";
-    document.getElementById("mobile-receipt-label").textContent = complete
-      ? "Pilihan lengkap · " + ui.formatRupiah(selectedService.harga * partySize)
-      : "Lanjutkan pemesanan";
-    if (!complete) guideButton.textContent = getNextBookingTarget().label;
-    updateStepperProgress();
+    if (!complete) {
+      guideButton.textContent = getNextBookingTarget().label;
+    } else {
+      document.getElementById("customer-step").classList.add("is-done");
+    }
+    if (!complete) {
+      document.getElementById("customer-step").classList.remove("is-done");
+    }
   }
 
   function getNextBookingTarget() {
-    var partySize = Number(document.getElementById("party-size").value);
     if (!selectedService) {
-      return { element: document.getElementById("service-section"), label: "Pilih layanan" };
-    }
-    if (!Number.isInteger(partySize) || partySize < 1 || partySize > 12) {
-      return { element: document.getElementById("party-size"), label: "Periksa jumlah orang", focus: true };
+      return { element: document.getElementById("service-section"), label: "1. Pilih Layanan Dulu" };
     }
     if (!selectedSlot) {
-      return { element: document.getElementById("schedule-section"), label: "Pilih tanggal dan waktu" };
+      return { element: document.getElementById("schedule-section"), label: "2. Pilih Jam Kedatangan" };
     }
     var name = document.getElementById("customer-name").value.trim();
     if (name.length < 2) {
-      return { element: document.getElementById("customer-name"), label: "Isi nama pemesan", focus: true };
+      return { element: document.getElementById("customer-name"), label: "3. Isi Nama Lengkap Anda", focus: true };
     }
     var phone = document.getElementById("customer-phone").value.trim();
     if (!ui.isValidIndonesianPhone(phone)) {
-      return { element: document.getElementById("customer-phone"), label: "Isi nomor WhatsApp", focus: true };
+      return { element: document.getElementById("customer-phone"), label: "3. Isi Nomor WhatsApp Aktif", focus: true };
     }
-    return { element: document.getElementById("customer-step"), label: "Booking sekarang" };
+    return { element: document.getElementById("customer-step"), label: "Kirim Pesanan Sekarang" };
   }
 
-  document.getElementById("customer-form").addEventListener("submit", async function (event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     if (isSubmitting) return;
+
     var errorBox = document.getElementById("form-error");
     var name = document.getElementById("customer-name").value.trim();
     var phone = document.getElementById("customer-phone").value.trim();
-    var partySizeValue = Number(document.getElementById("party-size").value);
-    if (name.length < 2) return setFormError("Nama minimal terdiri dari 2 karakter.");
-    if (!ui.isValidIndonesianPhone(phone)) return setFormError("Masukkan nomor HP Indonesia yang valid, misalnya 081234567890.");
-    if (!Number.isInteger(partySizeValue) || partySizeValue < 1 || partySizeValue > 12) {
-      return setFormError("Jumlah orang harus antara 1 sampai 12.");
-    }
-    var button = document.getElementById("confirm-booking");
+
     if (!selectedService || !selectedDate || !selectedSlot) {
-      return setFormError("Pilih layanan, tanggal, dan slot waktu terlebih dahulu.");
+      return setFormError("Pilih layanan, tanggal, dan jam terlebih dahulu.");
     }
+    if (name.length < 2) {
+      return setFormError("Nama minimal terdiri dari 2 huruf.");
+    }
+    if (!ui.isValidIndonesianPhone(phone)) {
+      return setFormError("Masukkan nomor WhatsApp Indonesia yang benar, contoh: 081234567890.");
+    }
+
+    var button = document.getElementById("confirm-booking");
     var service = selectedService;
     var date = selectedDate;
     var startTime = selectedSlot.jamMulai;
+
     isSubmitting = true;
     button.disabled = true;
-    button.textContent = "Menyimpan…";
+    button.textContent = "Sedang Mengirim Pesanan…";
     errorBox.hidden = true;
+
     try {
-      // API memeriksa kembali ketersediaan slot tepat sebelum data disimpan.
-      var partySize = partySizeValue;
-      var booking = await api.buatBooking({ mitraId: mitra.id, layananId: service.id, tanggal: date, jamMulai: startTime, nama: name, telepon: ui.phoneToWhatsApp(phone), jumlahOrang: partySize });
+      var booking = await api.buatBooking({
+        mitraId: mitra.id,
+        layananId: service.id,
+        tanggal: date,
+        jamMulai: startTime,
+        nama: name,
+        telepon: ui.phoneToWhatsApp(phone),
+        jumlahOrang: partySize,
+      });
+
       document.getElementById("booking-layout").hidden = true;
       document.getElementById("business-header").hidden = true;
       document.getElementById("booking-error").hidden = true;
-      document.getElementById("mobile-receipt-bar").hidden = true;
+
       document.getElementById("success-code").textContent = booking.kode;
-      var message = "Halo " + mitra.nama + ", saya " + name + " membuat booking " + service.nama + " untuk " + partySize + " orang secara berurutan pada " + ui.formatTanggal(date) + " pukul " + booking.jamMulai + "–" + booking.jamSelesai + ". Kode booking: " + booking.kode + ".";
+      var formattedDate = ui.formatTanggal(date);
+      document.getElementById("success-details").innerHTML =
+        '<div class="summary-row"><span>Tempat</span><strong>' + ui.escapeHtml(mitra.nama) + '</strong></div>' +
+        '<div class="summary-row"><span>Layanan</span><strong>' + ui.escapeHtml(service.nama) + ' (' + partySize + ' orang)</strong></div>' +
+        '<div class="summary-row"><span>Tanggal</span><strong>' + ui.escapeHtml(formattedDate) + '</strong></div>' +
+        '<div class="summary-row"><span>Jam</span><strong>' + booking.jamMulai + '–' + booking.jamSelesai + ' WIB</strong></div>' +
+        '<div class="summary-row"><span>Perkiraan bayar</span><strong>' + ui.formatRupiah(service.harga * partySize) + ' di tempat</strong></div>' +
+        '<div class="summary-row"><span>Status</span><strong style="color:var(--amber-text);">Menunggu konfirmasi</strong></div>';
+
+      var message =
+        "Halo " + mitra.nama +
+        ", saya " + name +
+        " baru memesan layanan *" + service.nama + "*" +
+        " untuk " + partySize + " orang" +
+        " pada " + formattedDate +
+        " pukul " + booking.jamMulai + "–" + booking.jamSelesai + " WIB." +
+        "\nKode pesanan: *" + booking.kode + "*.";
       updateWhatsAppLinks(message);
+
       document.getElementById("booking-success").hidden = false;
-      document.getElementById("booking-success").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("booking-success").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
-      setFormError(error.message || "Booking belum dapat disimpan. Silakan coba lagi.");
+      setFormError(error.message || "Pesanan belum berhasil dikirim. Silakan coba lagi.");
       selectedSlot = null;
+      if (document.getElementById("selected-slot-hint")) {
+        document.getElementById("selected-slot-hint").hidden = true;
+      }
       updateCustomerForm();
       await renderSlots();
     } finally {
       isSubmitting = false;
       button.disabled = false;
-      button.textContent = "Booking sekarang";
+      button.textContent = "Kirim Pesanan Sekarang";
     }
-  });
+  }
 
   function setFormError(message) {
     var errorBox = document.getElementById("form-error");
     errorBox.textContent = message;
     errorBox.hidden = false;
+    errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function updateWhatsAppLinks(message) {
     var phone = ui.phoneToWhatsApp(mitra.telepon);
+    var headerWa = document.getElementById("persistent-whatsapp-link");
+    var successWa = document.getElementById("whatsapp-link");
+
     if (!/^[0-9]{10,15}$/.test(phone)) {
-      throw new Error("Nomor WhatsApp usaha belum valid. Silakan hubungi mitra melalui informasi kontak lain.");
+      if (headerWa) headerWa.hidden = true;
+      if (successWa) successWa.hidden = true;
+      return;
     }
+
     var href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
-    document.getElementById("persistent-whatsapp-link").href = href;
-    document.getElementById("persistent-whatsapp-link").hidden = false;
-    document.getElementById("whatsapp-link").href = href;
+    if (headerWa) {
+      headerWa.href = href;
+      headerWa.hidden = false;
+    }
+    if (successWa) {
+      successWa.href = href;
+      successWa.hidden = false;
+    }
   }
 
   function formatInputDate(date) {
-    return date.getUTCFullYear() + "-" + String(date.getUTCMonth() + 1).padStart(2, "0") + "-" + String(date.getUTCDate()).padStart(2, "0");
-  }
-
-  function getJakartaDate() {
-    var parts = new Intl.DateTimeFormat("en", {
-      timeZone: "Asia/Jakarta",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-    }).formatToParts(new Date());
-    return {
-      year: Number(parts.find(function (part) { return part.type === "year"; }).value),
-      month: Number(parts.find(function (part) { return part.type === "month"; }).value),
-      day: Number(parts.find(function (part) { return part.type === "day"; }).value),
-    };
-  }
-
-  function populateBusinessVisuals() {
-    if (!mitra) return;
-    var visuals = ui.getMitraVisuals(mitra.slug, "");
-    var prices = layanan.map(function (item) { return Number(item.harga) || 0; });
-    var minPrice = prices.length ? Math.min.apply(null, prices) : 0;
-
-    var breadcrumb = document.getElementById("breadcrumb-business");
-    if (breadcrumb) breadcrumb.textContent = mitra.nama;
-
-    var ratingScore = document.getElementById("business-rating-score");
-    if (ratingScore) {
-      ratingScore.textContent = visuals.rating + " · " + visuals.ratingLabel + " (" + visuals.reviews + " ulasan)";
-    }
-
-    var minPriceEl = document.getElementById("business-min-price");
-    if (minPriceEl) {
-      minPriceEl.textContent = prices.length ? ui.formatRupiah(minPrice) : "—";
-    }
-
-    var imgMain = document.getElementById("gallery-img-main");
-    var imgDetail = document.getElementById("gallery-img-detail");
-    var imgAlt = document.getElementById("gallery-img-alt");
-    if (imgMain && visuals.mainImage) {
-      imgMain.src = visuals.mainImage;
-      imgMain.alt = "Suasana utama " + mitra.nama;
-    }
-    if (imgDetail && visuals.detailImage) {
-      imgDetail.src = visuals.detailImage;
-      imgDetail.alt = "Detail fasilitas " + mitra.nama;
-    }
-    if (imgAlt && visuals.altImage) {
-      imgAlt.src = visuals.altImage;
-      imgAlt.alt = "Area layanan " + mitra.nama;
-    }
-
-    var descEl = document.getElementById("business-desc");
-    if (descEl && visuals.shortDesc) descEl.textContent = visuals.shortDesc;
-
-    var facEl = document.getElementById("business-facilities");
-    if (facEl && visuals.facilities) {
-      facEl.innerHTML = visuals.facilities.map(function (fac) {
-        return (
-          '<span class="facility-pill">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>' +
-            ui.escapeHtml(fac) +
-          '</span>'
-        );
-      }).join("");
-    }
-  }
-
-  function updateStepperProgress() {
-    var step1 = document.getElementById("stepper-1");
-    var step2 = document.getElementById("stepper-2");
-    var step3 = document.getElementById("stepper-3");
-    if (!step1 || !step2 || !step3) return;
-
-    if (selectedService) {
-      step1.classList.add("is-done");
-      step1.classList.remove("is-active");
-      step2.classList.add("is-active");
-    } else {
-      step1.classList.add("is-active");
-      step1.classList.remove("is-done");
-      step2.classList.remove("is-active", "is-done");
-      step3.classList.remove("is-active", "is-done");
-    }
-
-    if (selectedSlot) {
-      step2.classList.add("is-done");
-      step2.classList.remove("is-active");
-      step3.classList.add("is-active");
-    } else {
-      step2.classList.remove("is-done");
-      step3.classList.remove("is-active", "is-done");
-    }
+    return (
+      date.getUTCFullYear() + "-" +
+      String(date.getUTCMonth() + 1).padStart(2, "0") + "-" +
+      String(date.getUTCDate()).padStart(2, "0")
+    );
   }
 })();

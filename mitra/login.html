@@ -1,190 +1,103 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Masuk Mitra — BookingYukk!</title>
-    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="../css/style.css" />
-    <link rel="stylesheet" href="../css/login.css" />
-    <link rel="stylesheet" href="../css/theme-soft.css" />
-  </head>
-  <body class="auth-page">
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="brand" href="../index.html"
-          ><span class="brand-mark" aria-hidden="true"><img src="../assets/images/logo-icon.png" alt="Logo BookingYukk!" /></span
-          ><span data-product-name>BookingYukk!</span></a
-        ><a class="text-link" href="../index.html">Kembali ke beranda</a>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Masuk ke halaman pemilik usaha BookingYukk! untuk mengelola pesanan dan jadwal.">
+  <title>Masuk Mitra — BookingYukk!</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="BookingYukk!, kembali ke beranda">
+        <span class="brand-mark"><img src="../assets/images/logo-icon.png" alt=""></span>
+        <span data-product-name>BookingYukk!</span>
+      </a>
+      <div class="header-actions" style="margin-left:auto;">
+        <a class="btn btn-secondary btn-sm" href="../index.html">← Kembali ke Beranda</a>
       </div>
-    </header>
-    <main class="auth-main">
-      <div class="mitra-login-layout">
-        <!-- Left: Login Form Pane -->
-        <section class="auth-card mitra-login-card" aria-labelledby="login-heading">
-          <div class="login-card-badge">
-            <span class="badge-icon">✦</span>
-            <span>PORTAL MITRA RESMI</span>
-          </div>
-          <h1 id="login-heading">Selamat datang kembali</h1>
-          <p class="login-intro">
-            Masuk untuk mengelola jadwal harian, layanan, dan booking usaha lokalmu secara real-time.
-          </p>
+    </div>
+  </header>
 
-          <form id="login-form" class="auth-form" novalidate>
-            <div class="input-group">
-              <label for="email">Alamat Email Mitra</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autocomplete="username"
-                placeholder="nama@email.com"
-                required
-              />
-            </div>
+  <main class="auth-wrap">
+    <section class="card auth-layout" aria-labelledby="login-heading">
+      <div class="auth-form-side">
+        <p class="eyebrow">Khusus Pemilik Usaha</p>
+        <h1 id="login-heading">Masuk ke Dashboard Mitra</h1>
+        <p class="lead">Masukkan email dan kata sandi akun usaha Anda untuk melihat pesanan masuk dan mengatur jadwal.</p>
 
-            <div class="input-group">
-              <label for="password">Kata Sandi</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                placeholder="Masukkan kata sandi akun"
-                required
-              />
-            </div>
-
-            <div id="login-error" class="field-error" role="alert" hidden></div>
-
-            <button class="button button-primary button-full" type="submit" id="btn-login-submit">
-              <span>Masuk ke Dashboard</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </button>
-          </form>
-
-          <div class="demo-accounts-box">
-            <div class="demo-box-header">
-              <span class="demo-box-title">Akun Demo Mitra (1-Klik Isi Cepat)</span>
-              <span class="demo-box-hint">Sandi: demo123</span>
-            </div>
-            <div class="demo-pills-grid">
-              <button type="button" class="demo-pill-btn" data-demo-email="rapi@demo.id" data-demo-password="demo123">
-                <span class="demo-pill-icon">✂️</span>
-                <span class="demo-pill-info">
-                  <strong>Barbershop Rapi</strong>
-                  <small>rapi@demo.id</small>
-                </span>
-                <span class="demo-pill-action">Pilih</span>
-              </button>
-              <button type="button" class="demo-pill-btn" data-demo-email="senja@demo.id" data-demo-password="demo123">
-                <span class="demo-pill-icon">💇</span>
-                <span class="demo-pill-info">
-                  <strong>Salon Senja</strong>
-                  <small>senja@demo.id</small>
-                </span>
-                <span class="demo-pill-action">Pilih</span>
-              </button>
-              <button type="button" class="demo-pill-btn" data-demo-email="bersih@demo.id" data-demo-password="demo123">
-                <span class="demo-pill-icon">🧺</span>
-                <span class="demo-pill-info">
-                  <strong>Laundry Bersih</strong>
-                  <small>bersih@demo.id</small>
-                </span>
-                <span class="demo-pill-action">Pilih</span>
-              </button>
-            </div>
-            <div class="demo-box-footer">
-              <span>Bukan pemilik usaha?</span>
-              <a href="../admin/index.html" class="admin-redirect-link">Kelola Platform sebagai Admin →</a>
-            </div>
-          </div>
-        </section>
-
-        <!-- Right: Showcase Pane with Emerald-Lime Gradient -->
-        <aside class="login-showcase" aria-labelledby="showcase-heading">
-          <div class="showcase-decor-orb" aria-hidden="true"></div>
-          <div class="showcase-copy">
-            <p class="showcase-kicker">BookingYukk! untuk Mitra</p>
-            <h2 id="showcase-heading">Urus booking usaha, jadi jauh lebih teratur.</h2>
-            <p>
-              Pantau permintaan pelanggan, atur jadwal tanpa bentrok, dan kelola layanan usaha kamu dalam satu ekosistem modern.
-            </p>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="email">Alamat Email</label>
+            <input id="email" name="email" type="email" autocomplete="username" placeholder="contoh@email.com" required>
           </div>
 
-          <ul class="showcase-benefits">
-            <li>
-              <span aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>
-              </span>
-              <div>
-                <strong>Pemberitahuan booking real-time</strong>
-                <small>Permintaan baru langsung masuk ke antrean tanpa reload</small>
-              </div>
-            </li>
-            <li>
-              <span aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>
-              </span>
-              <div>
-                <strong>Atur slot &amp; jam operasional fleksibel</strong>
-                <small>Buka atau tutup jam booking kapan pun kamu butuh</small>
-              </div>
-            </li>
-            <li>
-              <span aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>
-              </span>
-              <div>
-                <strong>Hubungkan WhatsApp pelanggan otomatis</strong>
-                <small>Dapatkan kode booking resmi untuk konfirmasi cepat</small>
-              </div>
-            </li>
-          </ul>
-
-          <div class="showcase-preview" aria-label="Ilustrasi ringkasan dashboard mitra">
-            <div class="preview-heading">
-              <div>
-                <span class="preview-caption">LIVE DASHBOARD PREVIEW</span>
-                <strong>Ringkasan Usaha Hari Ini</strong>
-              </div>
-              <span class="preview-day">
-                <span class="pulse-dot"></span>
-                Real-Time
-              </span>
-            </div>
-            <div class="preview-stats" aria-hidden="true">
-              <div><span>Total booking</span><strong>08</strong></div>
-              <div><span>Menunggu</span><strong>03</strong></div>
-              <div><span>Slot kosong</span><strong>12</strong></div>
-            </div>
-            <div class="preview-booking" aria-hidden="true">
-              <span class="preview-booking-dot"></span>
-              <div>
-                <strong>Barber Reguler + Cuci</strong>
-                <span>Pelanggan: Dimas P. · Jam 14:00</span>
-              </div>
-              <span class="preview-status">Menunggu</span>
+          <div class="field">
+            <label for="password">Kata Sandi</label>
+            <div class="password-field">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+              <button type="button" id="toggle-password" aria-controls="password" aria-pressed="false">Lihat</button>
             </div>
           </div>
 
-          <p class="showcase-note">
-            <span>🛡️ Terenkripsi aman</span> · Terintegrasi dengan database Supabase &amp; WhatsApp.
-          </p>
-        </aside>
+          <div id="login-error" class="form-error" role="alert" hidden></div>
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="login-submit">Masuk ke Dashboard</button>
+        </form>
+
+        <div class="auth-help">
+          <p style="margin:0 0 8px;">Belum punya akun atau lupa kata sandi? Hubungi pengelola platform untuk dibuatkan atau diatur ulang.</p>
+          <a href="../admin/index.html">Masuk sebagai Admin Platform →</a>
+        </div>
       </div>
-    </main>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-    <script src="../js/supabase-client.js"></script>
-    <script src="../js/api.js"></script>
-    <script src="../js/utils.js"></script>
-    <script src="../js/login.js"></script>
-  </body>
+
+      <aside class="auth-aside" aria-label="Kemudahan dashboard mitra">
+        <p class="eyebrow">Apa Saja di Dalam?</p>
+        <h2>Kelola usaha jadi lebih rapi &amp; tenang</h2>
+        <p class="muted">Semua pesanan pelanggan tercatat otomatis di satu tempat, tidak lagi tercecer di chat.</p>
+
+        <ul class="feature-list">
+          <li>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+            </div>
+            <div>
+              <strong>Terima atau batalkan sekali tekan</strong>
+              <span>Pesanan baru langsung muncul otomatis tanpa perlu refresh halaman.</span>
+            </div>
+          </li>
+          <li>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div>
+              <strong>Tutup jam kapan saja</strong>
+              <span>Jika mendadak ada keperluan atau istirahat, jam tertentu bisa langsung ditutup.</span>
+            </div>
+          </li>
+          <li>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+            </div>
+            <div>
+              <strong>Langsung chat WhatsApp pelanggan</strong>
+              <span>Tidak perlu simpan nomor manual, cukup tekan tombol WhatsApp pada pesanan.</span>
+            </div>
+          </li>
+        </ul>
+      </aside>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/login.js"></script>
+</body>
 </html>

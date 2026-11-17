@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/booking", "destination": "/booking.html", "permanent": false },
+    { "source": "/admin", "destination": "/admin/index.html", "permanent": false },
+    { "source": "/admin/", "destination": "/admin/index.html", "permanent": false },
+    { "source": "/mitra", "destination": "/mitra/login.html", "permanent": false },
+    { "source": "/mitra/", "destination": "/mitra/login.html", "permanent": false },
+    { "source": "/mitra/login", "destination": "/mitra/login.html", "permanent": false },
+    { "source": "/mitra/dashboard", "destination": "/mitra/dashboard.html", "permanent": false },
+    { "source": "/login", "destination": "/mitra/login.html", "permanent": false },
+    { "source": "/dashboard", "destination": "/mitra/dashboard.html", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
+      ]
+    },
+    {
+      "source": "/mitra/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    }
+  ]
+}

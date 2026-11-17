@@ -3,157 +3,192 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pilih layanan dan jadwal booking mitra lokal.">
-  <title>Booking — BookingYukk!</title>
+  <meta name="description" content="Pilih layanan, tanggal, dan jam kedatangan dengan mudah.">
+  <title>Pesan Jadwal — BookingYukk!</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/booking.css">
-  <link rel="stylesheet" href="css/theme-soft.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <header class="site-header"><div class="container header-inner"><a class="brand" href="index.html" aria-label="BookingYukk!, beranda"><span class="brand-mark" aria-hidden="true"><img src="assets/images/logo-icon.png" alt="Logo BookingYukk!"></span><span data-product-name>BookingYukk!</span></a><div class="header-actions"><a class="button button-secondary button-small" href="index.html">Kembali ke beranda</a><a class="button button-primary button-small" id="persistent-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" hidden>WhatsApp mitra</a></div></div></header>
-  <main class="container booking-main" id="booking-app">
-    <div id="booking-loading" class="notice">Memuat halaman booking…</div>
-    <div id="booking-not-found" class="empty-state" hidden><h1>Mitra tidak ditemukan</h1><p>Periksa kembali tautan booking atau kembali ke daftar usaha.</p><a class="button button-primary" href="index.html">Kembali ke beranda</a></div>
+  <a class="skip-link" href="#booking-app">Langsung ke pemesanan</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Kembali ke beranda BookingYukk!">
+        <span class="brand-mark"><img src="assets/images/logo-icon.png" alt=""></span>
+        <span>
+          <span data-page-brand>BookingYukk!</span>
+          <small data-product-name>BookingYukk!</small>
+        </span>
+      </a>
+      <div class="header-actions" style="margin-left:auto;">
+        <a class="btn btn-secondary btn-sm" href="index.html">← Daftar Tempat</a>
+        <a class="btn btn-wa btn-sm" id="persistent-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Tanya via WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main" id="booking-app">
+    <div id="booking-loading" class="card" style="text-align:center; padding:48px 24px;">
+      <p style="margin:0; font-size:1.1rem; font-weight:700;">Sedang menyiapkan halaman pemesanan…</p>
+    </div>
+
+    <div id="booking-not-found" class="card empty-state" hidden>
+      <h1>Tempat tidak ditemukan</h1>
+      <p>Tautan mungkin salah atau usaha sedang tidak aktif. Silakan pilih dari daftar tempat.</p>
+      <a class="btn btn-primary" href="index.html">Lihat Daftar Tempat</a>
+    </div>
+
     <div id="booking-content" hidden>
-      <nav class="breadcrumb-nav" aria-label="Breadcrumb">
-        <a href="index.html">Beranda</a>
-        <span class="breadcrumb-sep" aria-hidden="true">/</span>
-        <a href="index.html#mitra">Cari Mitra</a>
-        <span class="breadcrumb-sep" aria-hidden="true">/</span>
-        <span id="breadcrumb-business">Detail Booking</span>
-      </nav>
-
-      <!-- Business Detail Top Hero Card & Photo Gallery -->
-      <section class="business-hero-card business-header" id="business-header">
-        <div class="business-header-top">
-          <div>
-            <div class="business-badges-row">
-              <span class="tag" id="business-category"></span>
-              <span class="business-rating-inline">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                <span id="business-rating-score">4.9 · Luar Biasa</span>
-              </span>
-              <span class="booking-intro-badge">Mitra Resmi BookingYukk!</span>
-            </div>
-            <h1 id="business-name"></h1>
-            <div class="business-meta-bar">
-              <span class="business-meta-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span id="business-address"></span>
-              </span>
-              <span class="business-meta-item business-hours">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                <span>Konfirmasi Langsung WhatsApp</span>
-              </span>
-            </div>
-          </div>
-
-          <div class="business-start-price">
-            <small>Harga layanan mulai</small>
-            <strong id="business-min-price">—</strong>
-          </div>
+      <section class="card biz-head" id="business-header" aria-labelledby="business-name">
+        <div class="biz-photo">
+          <img id="business-photo" src="assets/images/hero-studio.jpg" alt="Foto tempat layanan">
         </div>
-
-        <div class="business-gallery" aria-label="Galeri foto tempat usaha">
-          <div class="gallery-item gallery-item--main">
-            <img id="gallery-img-main" src="assets/images/hero-studio.jpg" alt="Suasana utama tempat layanan">
-          </div>
-          <div class="gallery-item">
-            <img id="gallery-img-detail" src="assets/images/barbershop-detail.jpg" alt="Detail peralatan dan fasilitas" loading="lazy">
-          </div>
-          <div class="gallery-item">
-            <img id="gallery-img-alt" src="assets/images/hero-studio.jpg" alt="Area layanan dan kenyamanan" loading="lazy">
-            <span class="gallery-caption-chip">Terverifikasi</span>
-          </div>
+        <div class="biz-info">
+          <span class="tag" id="business-category"></span>
+          <h1 id="business-name"></h1>
+          <ul class="meta-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="business-address"></span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              <span>Pesan tanpa akun · Bayar langsung di tempat setelah selesai</span>
+            </li>
+          </ul>
+          <p class="hours-title">Jam buka setiap hari</p>
+          <ul class="hours-list" id="business-hours-value" aria-label="Jam operasional mingguan"></ul>
         </div>
-
-        <div class="business-highlights-row">
-          <p class="business-desc-text" id="business-desc"></p>
-          <div class="facility-pills" id="business-facilities" aria-label="Fasilitas layanan"></div>
-        </div>
-
-        <section class="business-hours-section" aria-labelledby="business-hours-heading">
-          <div class="business-hours-heading"><h2 id="business-hours-heading">Jam operasional mingguan</h2><p>Pilih jadwal booking yang sesuai dengan jam operasional usaha berikut.</p></div>
-          <div class="business-hours-list" id="business-hours-value" aria-label="Jam operasional mingguan"></div>
-        </section>
       </section>
 
-      <!-- Stepper Indicator -->
-      <div class="checkout-stepper" aria-label="Tahapan pemesanan">
-        <div class="stepper-item is-active" id="stepper-1">
-          <span class="stepper-circle">1</span>
-          <span>Pilih Layanan</span>
-        </div>
-        <div class="stepper-line"></div>
-        <div class="stepper-item" id="stepper-2">
-          <span class="stepper-circle">2</span>
-          <span>Pilih Tanggal &amp; Waktu</span>
-        </div>
-        <div class="stepper-line"></div>
-        <div class="stepper-item" id="stepper-3">
-          <span class="stepper-circle">3</span>
-          <span>Isi Kontak &amp; Kirim</span>
-        </div>
-      </div>
+      <div id="booking-error" class="alert alert-error" role="alert" hidden></div>
+
       <div class="booking-layout" id="booking-layout">
-        <div class="booking-flow">
-          <div id="booking-error" class="notice notice-error" role="alert" hidden></div>
-          <section class="booking-step booking-panel" id="service-section" aria-labelledby="service-heading">
-            <div class="step-heading"><span class="step-number">1</span><div><h2 id="service-heading">Pilih layanan</h2><p>Pilih layanan yang ingin kamu pesan.</p></div></div>
-            <div id="service-list" class="service-grid"></div>
-          </section>
-          <section class="booking-step booking-panel" id="schedule-section" aria-labelledby="date-heading">
-            <div class="step-heading"><span class="step-number">2</span><div><h2 id="date-heading">Pilih tanggal dan waktu</h2><p>Bisa pesan mulai hari ini; jam yang sudah lewat, terisi, atau ditutup tidak dapat dipilih.</p></div></div>
-            <div class="party-size-field">
-              <label for="party-size">Jumlah orang dalam rombongan</label>
-              <input id="party-size" type="number" min="1" max="12" value="1" inputmode="numeric">
-              <p class="field-hint">Rombongan memakai waktu berurutan untuk layanan yang sama, maksimal 12 orang.</p>
+        <div class="booking-steps">
+          <!-- LANGKAH 1 -->
+          <section class="card step-panel" id="service-section" aria-labelledby="service-heading">
+            <div class="step-title">
+              <div class="step-num" aria-hidden="true">1</div>
+              <div>
+                <h2 id="service-heading">Pilih layanan yang Anda inginkan</h2>
+                <p>Tekan salah satu kotak layanan di bawah ini.</p>
+              </div>
             </div>
-            <div class="field-label">Tanggal booking</div>
-            <div id="date-list" class="date-list" aria-label="Pilih tanggal"></div>
-            <div class="slot-heading"><strong>Waktu yang tersedia</strong><span>Slot mengikuti durasi layanan dan jumlah orang.</span></div>
-            <div class="slot-legend"><span><i class="legend-dot legend-available"></i>Kosong</span><span><i class="legend-dot legend-full"></i>Terisi atau tidak tersedia</span></div>
-            <div id="slot-list" class="slot-grid" aria-live="polite"></div>
+            <div id="service-list" class="option-grid"></div>
+          </section>
+
+          <!-- LANGKAH 2 -->
+          <section class="card step-panel is-locked" id="schedule-section" aria-labelledby="date-heading">
+            <div class="step-title">
+              <div class="step-num" aria-hidden="true">2</div>
+              <div>
+                <h2 id="date-heading">Pilih jumlah orang, tanggal, dan jam</h2>
+                <p>Pilih hari kedatangan lalu tekan jam yang berwarna biru.</p>
+              </div>
+            </div>
+
+            <div class="qty-row">
+              <div>
+                <span class="label">Berapa orang yang akan dilayani?</span>
+                <p class="hint">Bisa 1–12 orang (dilayani berurutan dengan layanan yang sama).</p>
+              </div>
+              <div class="qty">
+                <button type="button" id="party-minus" aria-label="Kurangi jumlah orang">−</button>
+                <output id="party-display" aria-live="polite">1</output>
+                <button type="button" id="party-plus" aria-label="Tambah jumlah orang">+</button>
+                <input id="party-size" type="hidden" value="1">
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label">Pilih tanggal kedatangan</span>
+              <div id="date-list" class="date-strip" role="group" aria-label="Pilih tanggal kedatangan"></div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <span class="label">Pilih jam yang masih kosong</span>
+              <div class="legend" aria-hidden="true">
+                <span><i class="l-free"></i>Bisa dipilih</span>
+                <span><i class="l-full"></i>Penuh / tutup / sudah lewat</span>
+              </div>
+              <div id="slot-list" class="slot-grid" aria-live="polite"></div>
+              <p class="hint" id="selected-slot-hint" style="margin-top:12px; color:#93c5fd; font-weight:700;" hidden></p>
+            </div>
           </section>
         </div>
-        <aside class="booking-sidebar">
-          <section class="booking-step receipt-card" id="customer-step" aria-labelledby="customer-heading">
-            <div class="receipt-topline"><span>RINGKASAN PESANAN</span><span class="receipt-ticket" aria-hidden="true">BY</span></div>
-            <div class="step-heading receipt-heading"><span class="step-number">3</span><div><h2 id="customer-heading">Data pemesan</h2><p>Isi kontak untuk konfirmasi.</p></div></div>
-            <form id="customer-form" class="customer-form" novalidate>
-              <label for="customer-name">Nama lengkap</label>
-              <input id="customer-name" name="nama" autocomplete="name" maxlength="80" required>
-              <label for="customer-phone">Nomor HP / WhatsApp</label>
-              <input id="customer-phone" name="telepon" type="tel" inputmode="tel" autocomplete="tel" placeholder="Contoh: 081234567890" required>
-              <p class="field-hint">Gunakan nomor Indonesia yang aktif.</p>
-              <div id="form-error" class="field-error" role="alert" hidden></div>
-              <div class="receipt-divider" aria-hidden="true"></div>
-              <div class="summary-card" id="booking-summary" aria-live="polite"></div>
-              <p class="receipt-disclaimer">Status booking setelah dikirim adalah menunggu konfirmasi mitra.</p>
-              <button class="button button-secondary button-full" id="receipt-guide" type="button">Pilih layanan</button>
-              <button class="button button-primary button-full" id="confirm-booking" type="submit" hidden>Booking sekarang</button>
+
+        <!-- LANGKAH 3 (RINGKASAN & FORM) -->
+        <aside>
+          <section class="card step-panel summary-card" id="customer-step" aria-labelledby="customer-heading">
+            <div class="step-title">
+              <div class="step-num" aria-hidden="true">3</div>
+              <div>
+                <h2 id="customer-heading">Isi data diri Anda</h2>
+                <p>Supaya pemilik tempat bisa mencatat pesanan Anda.</p>
+              </div>
+            </div>
+
+            <form id="customer-form" novalidate>
+              <div class="field">
+                <label for="customer-name">Nama lengkap Anda</label>
+                <input id="customer-name" name="nama" autocomplete="name" maxlength="80" placeholder="Contoh: Budi Santoso" required>
+              </div>
+
+              <div class="field">
+                <label for="customer-phone">Nomor WhatsApp aktif</label>
+                <input id="customer-phone" name="telepon" type="tel" inputmode="tel" autocomplete="tel" placeholder="Contoh: 081234567890" required>
+                <p class="hint">Pastikan nomor bisa menerima pesan WhatsApp.</p>
+              </div>
+
+              <div id="form-error" class="form-error" role="alert" hidden></div>
+
+              <div id="booking-summary" aria-live="polite"></div>
+
+              <p class="summary-note">Pesanan akan berstatus <strong>Menunggu konfirmasi</strong> dari tempat layanan.</p>
+
+              <button class="btn btn-secondary btn-lg btn-block" id="receipt-guide" type="button" style="margin-top:16px;">1. Pilih Layanan Dulu</button>
+              <button class="btn btn-primary btn-lg btn-block" id="confirm-booking" type="submit" style="margin-top:16px;" hidden>Kirim Pesanan Sekarang</button>
             </form>
           </section>
         </aside>
       </div>
-      <section class="success-card" id="booking-success" hidden aria-live="polite">
-        <div class="success-icon" aria-hidden="true">✓</div><p class="eyebrow">Booking berhasil dibuat</p><h2>Terima kasih sudah memesan.</h2>
-        <p>Simpan kode booking ini untuk memudahkan komunikasi dengan mitra.</p>
-        <p class="booking-code-label">Kode booking</p><p class="booking-code" id="success-code"></p>
-        <a class="button button-primary" id="whatsapp-link" href="#" target="_blank" rel="noopener noreferrer">Kirim kode booking ke mitra via WhatsApp</a>
-        <p class="field-hint">Mitra akan meninjau booking kamu. Status awal: Menunggu.</p>
+
+      <!-- LAYAR SUKSES -->
+      <section class="card success-card" id="booking-success" hidden aria-live="polite">
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <p class="eyebrow">Pesanan Berhasil Dikirim</p>
+        <h2>Terima kasih, jadwal Anda sudah dicatat!</h2>
+        <p class="muted" style="max-width:44ch; margin-inline:auto;">
+          Simpan atau foto kode pesanan di bawah ini, lalu tekan tombol hijau untuk memberi tahu pemilik tempat lewat WhatsApp.
+        </p>
+
+        <div class="booking-code" id="success-code"></div>
+        <div style="margin-bottom:22px;">
+          <button class="btn btn-secondary btn-sm" id="copy-code-btn" type="button">Salin Kode Pesanan</button>
+        </div>
+
+        <div class="success-details" id="success-details"></div>
+
+        <div class="success-actions">
+          <a class="btn btn-wa btn-lg btn-block" id="whatsapp-link" href="#" target="_blank" rel="noopener noreferrer">Kirim ke WhatsApp Tempat</a>
+          <button class="btn btn-secondary btn-block" id="book-again-btn" type="button">Buat Pesanan Lain</button>
+          <a class="btn btn-ghost btn-block" href="index.html">Kembali ke Halaman Utama</a>
+        </div>
       </section>
     </div>
   </main>
-  <div class="mobile-receipt-bar" id="mobile-receipt-bar" hidden>
-    <span id="mobile-receipt-label">Lihat ringkasan pesanan</span>
-    <button class="button button-primary button-small" id="mobile-receipt-button" type="button">Lanjutkan</button>
-  </div>
-  <footer class="site-footer"><div class="container"><span data-product-name>BookingYukk!</span> · Booking usaha lokal</div></footer>
+
+  <footer class="site-footer footer-simple">
+    <div class="container">
+      <span><span data-product-name>BookingYukk!</span> · Pesan jadwal tanpa antre</span>
+    </div>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/api.js"></script>
