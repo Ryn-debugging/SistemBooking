@@ -1,4 +1,5 @@
-# BookingYukk! — Sistem Booking Usaha Lokal
+# BookingYukk! — Sistem Booking Usaha Lokal untuk umkm
+
 
 Web booking statis berbasis HTML, CSS, dan JavaScript vanilla dengan backend **Supabase** (PostgreSQL, Auth, RLS, dan Realtime) serta siap dideploy langsung ke **Vercel** tanpa proses build.
 
